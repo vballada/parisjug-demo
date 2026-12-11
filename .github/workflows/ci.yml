@@ -143,7 +143,10 @@ jobs:
       - name: Build and push the image
         run: |
           image=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          docker build --build-arg GIT_COMMIT=${GITHUB_SHA::7} -t $image:latest -t $image:${GITHUB_SHA::7} .
+          # The source label links the image to this repo, which lets GITHUB_TOKEN publish it.
+          docker build --build-arg GIT_COMMIT=${GITHUB_SHA::7} \
+            --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} \
+            -t $image:latest -t $image:${GITHUB_SHA::7} .
           docker push --all-tags $image
       - name: Deploy on Render
         if: env.HAS_RENDER == 'true'
