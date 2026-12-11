@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-banner-message.yaml
+      relativeToChangelogFile: true

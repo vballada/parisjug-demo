@@ -1,0 +1,11 @@
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; background: #000; color: #fff; }
+.logo { font-size: 1.6rem; color: #7dd3c8; }
+.name { font-size: 1.2rem; font-weight: 600; }
+.shell { flex: 1; display: flex; }
+.sidebar { width: 96px; background: #141414; padding: 16px 8px; display: flex; flex-direction: column; gap: 12px; }
+.sidebar a { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; text-decoration: none; font-size: .85rem; }
+.sidebar .icon { display: grid; place-items: center; width: 64px; height: 36px; border-radius: 18px; font-size: 1.4rem; }
+.sidebar a.active .icon { background: #7dd3c8; color: #000; }
+main { flex: 1; background: #1c1c1c; color: #eee; }
+.content { padding: 32px; }

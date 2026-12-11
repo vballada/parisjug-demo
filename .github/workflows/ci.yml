@@ -1,0 +1,162 @@
+name: CI / CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  # Steps that talk to Jira, Xray or Render are skipped until their secrets exist.
+  HAS_JIRA: ${{ secrets.JIRA_API_TOKEN != '' }}
+  HAS_XRAY: ${{ secrets.XRAY_CLIENT_ID != '' }}
+  HAS_RENDER: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+
+jobs:
+  backend:
+    name: Back · Cucumber
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - name: Test
+        working-directory: backend
+        run: ./mvnw -B verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cucumber, path: backend/target/cucumber.json, if-no-files-found: ignore }
+
+  frontend:
+    name: Front · unit tests + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx ng test --watch=false
+          npx ng build
+      - uses: actions/upload-artifact@v4
+        with: { name: front-dist, path: frontend/dist/frontend/browser }
+
+  e2e:
+    name: Full app · Playwright
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - uses: actions/download-artifact@v4
+        with: { name: front-dist, path: backend/src/main/resources/static }
+      - name: Start the app
+        working-directory: backend
+        run: |
+          ./mvnw -B -q package -DskipTests
+          nohup java -jar target/backend-*.jar > app.log 2>&1 &
+          curl -s --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8080/actuator/health
+      - name: Playwright
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: playwright, path: frontend/test-results/junit.xml, if-no-files-found: ignore }
+
+  xray:
+    name: Send results to Xray
+    needs: [backend, e2e]
+    if: ${{ always() && needs.backend.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        if: env.HAS_XRAY == 'true'
+        with: { path: results }
+      - name: Import Cucumber + JUnit results
+        if: env.HAS_XRAY == 'true'
+        env:
+          XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+          XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+          JIRA_PROJECT_KEY: ${{ vars.JIRA_PROJECT_KEY || 'APP' }}
+        run: |
+          set -euo pipefail
+          token=$(curl -sf -H "Content-Type: application/json" -X POST \
+            --data "{\"client_id\":\"$XRAY_CLIENT_ID\",\"client_secret\":\"$XRAY_CLIENT_SECRET\"}" \
+            https://xray.cloud.getxray.app/api/v2/authenticate | tr -d '"')
+          if [ -f results/cucumber/cucumber.json ]; then
+            curl -sf -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $token" \
+              --data @results/cucumber/cucumber.json \
+              https://xray.cloud.getxray.app/api/v2/import/execution/cucumber; echo
+          fi
+          if [ -f results/playwright/junit.xml ]; then
+            curl -sf -X POST -H "Content-Type: text/xml" -H "Authorization: Bearer $token" \
+              --data @results/playwright/junit.xml \
+              "https://xray.cloud.getxray.app/api/v2/import/execution/junit?projectKey=$JIRA_PROJECT_KEY"; echo
+          fi
+      - name: Xray not configured yet
+        if: env.HAS_XRAY != 'true'
+        run: echo "Add XRAY_CLIENT_ID / XRAY_CLIENT_SECRET to send results to Xray."
+
+  deploy:
+    name: Deploy to production
+    needs: [backend, frontend, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: { group: deploy-production, cancel-in-progress: false }
+    environment: production
+    env:
+      JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+      JIRA_EMAIL: ${{ vars.JIRA_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      DEMO_EPIC_KEY: ${{ vars.DEMO_EPIC_KEY }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v4
+        with: { path: results }
+      - name: Selfie from the Jira Epic
+        if: env.HAS_JIRA == 'true' && env.DEMO_EPIC_KEY != ''
+        run: python3 scripts/fetch_selfie.py run/
+      - name: Run receipt
+        run: |
+          python3 scripts/make_receipt.py run/receipt.json \
+            --cucumber results/cucumber/cucumber.json \
+            --junit results/playwright/junit.xml \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          cat run/receipt.json
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Build and push the image
+        run: |
+          image=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          docker build --build-arg GIT_COMMIT=${GITHUB_SHA::7} -t $image:latest -t $image:${GITHUB_SHA::7} .
+          docker push --all-tags $image
+      - name: Deploy on Render
+        if: env.HAS_RENDER == 'true'
+        run: curl -sf -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"; echo
+      - name: Wait until the new version is live
+        if: env.HAS_RENDER == 'true' && env.APP_URL != ''
+        run: |
+          for i in $(seq 1 60); do
+            commit=$(curl -s "$APP_URL/actuator/info" | python3 -c "import sys,json; print(json.load(sys.stdin).get('deploy',{}).get('commit',''))" 2>/dev/null || true)
+            if [ "$commit" = "${GITHUB_SHA::7}" ]; then echo "Live: $commit"; exit 0; fi
+            echo "Waiting for the new version ($i)…"; sleep 10
+          done
+          echo "The new version did not go live in 10 minutes"; exit 1
+      - name: Tell Jira
+        if: env.HAS_JIRA == 'true' && env.DEMO_EPIC_KEY != '' && env.HAS_RENDER == 'true'
+        run: python3 scripts/jira_deployed.py --commit ${GITHUB_SHA::7}

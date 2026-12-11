@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-banner-message
+      author: demo
+      changes:
+        - createTable:
+            tableName: banner_message
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: text, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: severity, type: varchar(16), constraints: { nullable: false } }
+              - column: { name: starts_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: ends_at, type: timestamp with time zone }
+  - changeSet:
+      id: 002-seed-banner-message
+      author: demo
+      changes:
+        - insert:
+            tableName: banner_message
+            columns:
+              - column: { name: id, value: 6f1c2a52-0d0e-4c8f-9a6b-1d2e3f405162 }
+              - column: { name: text, value: "Hello Paris JUG!" }
+              - column: { name: severity, value: INFO }
+              - column: { name: starts_at, valueDate: "2026-01-01T00:00:00" }
+        - insert:
+            tableName: banner_message
+            columns:
+              - column: { name: id, value: 7a2d3b63-1e1f-4d90-8b7c-2e3f40516273 }
+              - column: { name: text, value: "This is a brand new banner, OpenSpec, JIRA and AI agents are there to help us!" }
+              - column: { name: severity, value: SUCCESS }
+              - column: { name: starts_at, valueDate: "2026-01-01T00:00:00" }

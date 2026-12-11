@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: banner
+  datasource:
+    # Local: in-memory H2. Production (Render): JDBC_DATABASE_URL / _USERNAME / _PASSWORD point to Neon Postgres.
+    url: ${JDBC_DATABASE_URL:jdbc:h2:mem:banner;DB_CLOSE_DELAY=-1}
+    username: ${JDBC_DATABASE_USERNAME:sa}
+    password: ${JDBC_DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: ${PORT:8080}
+
+app:
+  # Writes on the banner API require "Authorization: Bearer <ADMIN_TOKEN>".
+  # Empty token = writes always refused (safe default for the public demo).
+  admin-token: ${ADMIN_TOKEN:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  info:
+    env:
+      enabled: true
+    git:
+      mode: simple
+
+# Shown in /actuator/info. GIT_COMMIT is passed by the CI when it builds the Docker image.
+info:
+  deploy:
+    commit: ${GIT_COMMIT:local}

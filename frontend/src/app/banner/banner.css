@@ -1,0 +1,6 @@
+.banner { display: flex; align-items: center; gap: 16px; padding: 18px 24px; color: #fff; font-size: 1.15rem; }
+.banner.info { background: #2255ff; }
+.banner.success { background: #00ad3d; }
+.banner.warning { background: #d97706; }
+.text { flex: 1; }
+.close { background: none; border: 0; color: #fff; font-size: 1.4rem; cursor: pointer; line-height: 1; }

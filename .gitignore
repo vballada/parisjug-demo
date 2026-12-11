@@ -1,0 +1,16 @@
+# Build outputs
+backend/target/
+frontend/dist/
+frontend/.angular/
+# The Angular build copied into Spring Boot for local runs
+backend/src/main/resources/static/
+# Demo run files are produced by the CI, never committed (selfie!)
+run/*
+!run/.gitkeep
+# Local secrets
+.env
+.mcp.json
+.DS_Store
+
+# VS Code MCP config with your token
+.vscode/mcp.json

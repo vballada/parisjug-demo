@@ -1,0 +1,44 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: false
+
+context: |
+  Monorepo: backend/ (Spring Boot 4, Java 25, JPA, Liquibase, H2 in memory) and frontend/ (Angular 22).
+  Contract first: api/openapi.yaml is the single contract between back and front; change it before any code.
+  The Spring Boot app serves the Angular build: one deployable, one URL.
+  Writes on /v1/** require "Authorization: Bearer <ADMIN_TOKEN>"; reads are public.
+  Every spec scenario is an acceptance criterion and gets exactly one automated test:
+  back = Cucumber scenario in backend/src/test/resources/features, tagged with its Xray Test key (@APP-nn);
+  front = Playwright test in frontend/e2e with a "test_key" annotation.
+  Data that must exist at startup is inserted by a Liquibase changeset (the database is recreated at each start).
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

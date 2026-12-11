@@ -1,0 +1,14 @@
+# Render Blueprint: one web service running the image built and pushed by the CI (GitHub Container Registry).
+# The CI calls the service's deploy hook after each push to main.
+services:
+  - type: web
+    name: parisjug-demo
+    runtime: image
+    image:
+      url: ghcr.io/OWNER/parisjug-demo:latest   # replace OWNER with your GitHub user name (lower case)
+    plan: free
+    region: frankfurt
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: ADMIN_TOKEN
+        sync: false        # set it in the Render dashboard, never in the repo

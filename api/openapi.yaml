@@ -1,0 +1,91 @@
+openapi: 3.1.0
+info:
+  title: Banner messages API
+  version: 1.0.0
+  description: |
+    Information banner shown on top of the application.
+    Contract first: back and front agents both implement against this file.
+paths:
+  /v1/banner-messages:
+    get:
+      summary: List the active banner messages
+      operationId: listActiveBannerMessages
+      responses:
+        "200":
+          description: Active messages, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BannerMessage" }
+    post:
+      summary: Create a banner message (admin only)
+      operationId: createBannerMessage
+      security: [{ adminToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BannerMessageRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BannerMessage" }
+        "400": { description: Invalid message }
+        "403": { description: Not an admin }
+  /v1/banner-messages/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      summary: Update a banner message (admin only)
+      operationId: updateBannerMessage
+      security: [{ adminToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BannerMessageRequest" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BannerMessage" }
+        "403": { description: Not an admin }
+        "404": { description: Unknown message }
+    delete:
+      summary: Delete a banner message (admin only)
+      operationId: deleteBannerMessage
+      security: [{ adminToken: [] }]
+      responses:
+        "204": { description: Deleted }
+        "403": { description: Not an admin }
+        "404": { description: Unknown message }
+components:
+  securitySchemes:
+    adminToken:
+      type: http
+      scheme: bearer
+  schemas:
+    Severity:
+      type: string
+      enum: [INFO, SUCCESS, WARNING]
+    BannerMessageRequest:
+      type: object
+      required: [text, severity]
+      properties:
+        text: { type: string, maxLength: 200 }
+        severity: { $ref: "#/components/schemas/Severity" }
+        startsAt: { type: string, format: date-time, description: "Defaults to now" }
+        endsAt: { type: string, format: date-time, description: "No end when absent" }
+    BannerMessage:
+      type: object
+      required: [id, text, severity, startsAt]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        severity: { $ref: "#/components/schemas/Severity" }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }

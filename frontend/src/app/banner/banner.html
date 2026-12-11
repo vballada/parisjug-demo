@@ -1,0 +1,7 @@
+@for (message of visible(); track message.id) {
+  <div class="banner" [class]="message.severity.toLowerCase()" role="status" data-testid="banner-message">
+    <span class="megaphone" aria-hidden="true">📣</span>
+    <span class="text">{{ message.text }}</span>
+    <button type="button" class="close" (click)="dismiss(message.id)" aria-label="Dismiss message">✕</button>
+  </div>
+}

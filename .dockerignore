@@ -1,0 +1,7 @@
+**/node_modules
+frontend/dist
+frontend/.angular
+frontend/test-results
+backend/target
+backend/src/main/resources/static
+.git
