@@ -62,8 +62,11 @@ jobs:
         with: { name: front-dist, path: backend/src/main/resources/static }
       - name: Start the app
         working-directory: backend
+        env:
+          MVNW_VERBOSE: 'true'   # show why the Maven download fails, if it does
         run: |
-          ./mvnw -B -q package -DskipTests
+          # Retry: the wrapper's Maven download has failed here on main (not on the PR run).
+          for i in 1 2 3; do ./mvnw -B package -DskipTests && break; [ $i = 3 ] && exit 1; echo "Retry $i…"; sleep 10; done
           nohup java -jar target/backend-*.jar > app.log 2>&1 &
           curl -s --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8080/actuator/health
       - name: Playwright
