@@ -1,7 +1,7 @@
 """Fill a personal Jira Cloud site for the demo.
 
   python3 scripts/jira_seed.py baseline   # the past: story APP-42 (Done) + its Xray Tests APP-43..46
-  python3 scripts/jira_seed.py epic       # the talk: Epic APP-60 "Talk page" + 5 stories split by layer
+  python3 scripts/jira_seed.py epic       # the talk: Epic APP-60 "Talk page" + 2 stories (back, front)
 
 Keys are aligned on the slides (APP-42, APP-60) by burning issue numbers: the script creates and deletes
 placeholder issues until the next key is the expected one. Use --no-align to keep Jira's next numbers,
@@ -134,13 +134,18 @@ EPIC = ("Talk page",
         "- The demo repository: <your GitHub repo URL>\n"
         "- The slides: <your slides URL>\n"
         "The receipt and the photo are produced by the CI: /run/receipt.json, /run/selfie.json "
-        "(+ the image it names), and /actuator/info gives live.since.")
+        "(+ the image it names), and /actuator/info gives live.since.\n"
+        "Contract: GET /v1/talk-links in api/openapi.yaml, written with this Epic's OpenSpec change, "
+        "before the stories start.")
+# One story per side, each a vertical slice with its own acceptance scenarios.
+# The back-end layers (migration, repository, service, controller) are tasks of the OpenSpec change, not stories.
 STORIES = [
-    ("Back", "OpenAPI contract for the talk links", "Add GET /v1/talk-links to api/openapi.yaml."),
-    ("Back", "Liquibase migration for the talk links", "Table talk_link (label, url, position) with the links of the Epic."),
-    ("Back", "Talk links repository and service", "Read the links ordered by position."),
-    ("Back", "Talk links controller", "Expose GET /v1/talk-links (public)."),
-    ("Front", "Talk page", "Page /links with the links, the photo and the run receipt; add Links to the sidebar."),
+    ("Back", "Talk links API",
+     "Public GET /v1/talk-links: the links of the talk (label, url, position), ordered by position, "
+     "inserted at startup by a Liquibase changeset. Implements the contract of the Epic."),
+    ("Front", "Talk page",
+     "Page /links with the links (GET /v1/talk-links), the photo attached to the Epic and the run receipt; "
+     "add Links to the sidebar."),
 ]
 
 
