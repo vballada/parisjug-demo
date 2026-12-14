@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Loaded by .mvn/maven.config as global settings (your own ~/.m2/settings.xml still applies).
+     repo.maven.apache.org answers 429 Too Many Requests to GitHub runners, which broke CI and could
+     break the deploy on stage: everything that would come from Maven Central comes from Google's
+     public mirror of it instead. -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <name>Google mirror of Maven Central</name>
+      <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
