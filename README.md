@@ -63,7 +63,8 @@ Pull requests and `main`: back tests (Cucumber) · front tests + build · full a
 results imported into Xray (Cucumber JSON by `@APP-nn` tag, JUnit by `test_key`).
 
 `main` only: photo from the Epic · `run/receipt.json` · Docker image to GHCR · Render deploy hook ·
-wait until `/actuator/info` shows the new commit · Jira comment "🚀 Deployed…" and Epic moved to Done.
+wait until `/actuator/info` shows the new commit · Jira comment "🚀 Deployed…" on the stories it delivers, moved to Done; the Epic goes to Done with its last story.
+A merge that only touches `openspec/`, `api/` or docs (the Epic's pull request) is not deployed.
 
 ## On stage
 
