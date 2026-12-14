@@ -5,8 +5,10 @@ One deployable: the Spring Boot app (`backend/`) serves the Angular build (`fron
 
 ## Workflow
 - Every change goes through OpenSpec: explore → propose → apply → archive (`openspec/`).
-- The Jira key of the story is written in the change's `proposal.md` (`Jira: APP-nn`) and in the branch name (`APP-nn-short-name`).
-- One pull request per story; its title starts with the Jira key.
+- The Jira key of the Epic or story is written in the change's `proposal.md` (`Jira: APP-nn`) and in the branch name (`APP-nn-short-name`).
+- Pull requests, each title starting with its Jira key: first one for the Epic (its OpenSpec change and the contract), then one per story.
+- Story branches start from the Epic branch as soon as the contract is approved, without waiting for its merge. Merge order: Epic → back → front.
+- A merge that only touches `openspec/`, `api/` or docs is not deployed. Each deploy moves the stories it delivers to Done; the Epic goes to Done with its last story.
 
 ## Contract first
 - `api/openapi.yaml` is the only contract between back and front. Change it first, then implement both sides against it.

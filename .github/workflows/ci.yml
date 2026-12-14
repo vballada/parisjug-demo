@@ -112,10 +112,28 @@ jobs:
         if: env.HAS_XRAY != 'true'
         run: echo "Add XRAY_CLIENT_ID / XRAY_CLIENT_SECRET to send results to Xray."
 
+  changes:
+    name: App changed?
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: diff
+        name: Files outside openspec/, api/ and docs
+        run: |
+          # The Epic's pull request (OpenSpec change + contract) changes nothing that runs: no deploy for it.
+          changed=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} 2>/dev/null || echo "unknown")
+          echo "$changed"
+          app=$(echo "$changed" | grep -vE '^(openspec/|api/|\.claude/|\.agents/)|\.md$' | grep -q . && echo true || echo false)
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+
   deploy:
     name: Deploy to production
-    needs: [backend, frontend, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, e2e, changes]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     concurrency: { group: deploy-production, cancel-in-progress: false }
     environment: production
@@ -164,4 +182,4 @@ jobs:
           echo "The new version did not go live in 10 minutes"; exit 1
       - name: Tell Jira
         if: env.HAS_JIRA == 'true' && env.DEMO_EPIC_KEY != '' && env.HAS_RENDER == 'true'
-        run: python3 scripts/jira_deployed.py --commit ${GITHUB_SHA::7}
+        run: python3 scripts/jira_deployed.py --commit ${GITHUB_SHA::7} --range ${{ github.event.before }}..${{ github.sha }}
