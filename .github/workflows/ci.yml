@@ -63,9 +63,7 @@ jobs:
       - name: Start the app
         working-directory: backend
         run: |
-          # The runner's own Maven: the wrapper's download from Maven Central gets 429 Too Many Requests here.
-          # Dependencies come from the setup-java cache.
-          mvn -B -q package -DskipTests
+          ./mvnw -B -q package -DskipTests
           nohup java -jar target/backend-*.jar > app.log 2>&1 &
           curl -s --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8080/actuator/health
       - name: Playwright

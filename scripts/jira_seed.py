@@ -134,7 +134,9 @@ EPIC = ("Talk page",
         "- The demo repository: <your GitHub repo URL>\n"
         "- The slides: <your slides URL>\n"
         "The receipt and the photo are produced by the CI: /run/receipt.json, /run/selfie.json "
-        "(+ the image it names), and /actuator/info gives live.since.")
+        "(+ the image it names), and /actuator/info gives live.since.\n"
+        "Contract: GET /v1/talk-links in api/openapi.yaml, written with this Epic's OpenSpec change, "
+        "before the stories start.")
 
 
 def epic(jira, do_align):

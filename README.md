@@ -78,8 +78,8 @@ A merge that only touches an `openspec/` folder (any level), `api/` or docs (the
 
 ```bash
 git push --force origin demo-baseline:main     # back to the app as it was before the talk
-python3 scripts/jira_seed.py epic --no-align   # a fresh Epic (APP-66, APP-72…)
-gh variable set DEMO_EPIC_KEY --body APP-66    # the key printed above
+python3 scripts/jira_seed.py epic --no-align   # a fresh Epic (APP-63, APP-66…): one Epic + 2 stories = 3 keys
+gh variable set DEMO_EPIC_KEY --body APP-63    # the key printed above
 ```
 
 On the day, create one more fresh Epic the same way. Its key will no longer be APP-60 after the rehearsals:
