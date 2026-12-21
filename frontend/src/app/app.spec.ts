@@ -20,4 +20,12 @@ describe('App', () => {
     expect(el.querySelector('.name')?.textContent).toContain('My App');
     expect(el.querySelector('nav')?.textContent).toContain('Home');
   });
+
+  it('links the talk page from the sidebar', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="nav-links"]');
+    expect(link?.textContent).toContain('Links');
+    expect(link?.getAttribute('href')).toBe('/links');
+  });
 });
