@@ -1,7 +1,7 @@
 ## 1. Contract
 
 - [x] 1.1 Contract written in api/openapi.yaml
-- [ ] 1.2 Epic pull request opened
+- [x] 1.2 Epic pull request opened
 - [ ] 1.3 Epic approved
 
 ## 2. Jira
