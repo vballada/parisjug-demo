@@ -1,0 +1,15 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: false
+
+context: |
+  Back-end side of the demo: Spring Boot 4, Java 25, JPA, Liquibase, H2 in memory (recreated at each start).
+  Contract first: ../api/openapi.yaml is the only contract with the front end. Implement against it; never change it
+  from this side: if it does not hold, stop and ask.
+  Layers: controller -> service -> repository (JPA). Tasks follow these layers.
+  Schema and startup data: a new Liquibase changeset in src/main/resources/db/changelog/changes/, never edit an applied one.
+  Writes on /v1/** require "Authorization: Bearer <ADMIN_TOKEN>"; reads are public.
+  Specs describe the API behaviour only (endpoints, status codes, data rules), not the display.
+  Every scenario gets exactly one Cucumber scenario in src/test/resources/features/, tagged with its Xray Test key (@APP-nn).
+  The proposal states the Jira key of the back story: "Jira: APP-nn".
+  Tests: ./mvnw verify.

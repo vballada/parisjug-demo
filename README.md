@@ -9,7 +9,8 @@ run receipt (start time, time to production, tests, tasks, lines changed).
 backend/    Spring Boot 4 · Java 25 · JPA · Liquibase · H2 (in memory) · Cucumber
 frontend/   Angular 22 · Vitest · Playwright
 api/        openapi.yaml — the contract between back and front
-openspec/   specs (the existing state) and changes
+openspec/   the Epic level: its OpenSpec change (scope, stories, contract decisions), no specs
+backend/openspec/, frontend/openspec/   each side's specs (the existing state) and story changes
 scripts/    Jira seed, selfie download, run receipt, Jira "deployed" comment
 run/        produced by the CI only (receipt, photo), never committed
 ```
@@ -64,7 +65,7 @@ results imported into Xray (Cucumber JSON by `@APP-nn` tag, JUnit by `test_key`)
 
 `main` only: photo from the Epic · `run/receipt.json` · Docker image to GHCR · Render deploy hook ·
 wait until `/actuator/info` shows the new commit · Jira comment "🚀 Deployed…" on the stories it delivers, moved to Done; the Epic goes to Done with its last story.
-A merge that only touches `openspec/`, `api/` or docs (the Epic's pull request) is not deployed.
+A merge that only touches an `openspec/` folder (any level), `api/` or docs (the Epic's pull request) is not deployed.
 
 ## On stage
 

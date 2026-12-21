@@ -60,7 +60,8 @@ def started_at(jira, epic):
 def tasks_for(keys):
     """Ticked / total checkboxes in the tasks.md of the OpenSpec changes that mention one of the keys."""
     done = total = 0
-    for tasks in pathlib.Path("openspec/changes").rglob("tasks.md"):
+    roots = ("openspec", "backend/openspec", "frontend/openspec")  # Epic, back story, front story
+    for tasks in (t for r in roots for t in pathlib.Path(r, "changes").rglob("tasks.md")):
         proposal = tasks.parent / "proposal.md"
         text = proposal.read_text() if proposal.exists() else ""
         if keys and not any(k in text for k in keys):

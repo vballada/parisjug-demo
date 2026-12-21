@@ -1,7 +1,7 @@
 """Fill a personal Jira Cloud site for the demo.
 
   python3 scripts/jira_seed.py baseline   # the past: story APP-42 (Done) + its Xray Tests APP-43..46
-  python3 scripts/jira_seed.py epic       # the talk: Epic APP-60 "Talk page" + 2 stories (back, front)
+  python3 scripts/jira_seed.py epic       # the talk: Epic APP-60 "Talk page" only (the orchestrator creates its stories)
 
 Keys are aligned on the slides (APP-42, APP-60) by burning issue numbers: the script creates and deletes
 placeholder issues until the next key is the expected one. Use --no-align to keep Jira's next numbers,
@@ -110,7 +110,7 @@ def baseline(jira, do_align):
         align(jira, 42)
     story = create(jira, "Story", "Implement the CRUD for information banner",
                    "Information banner on top of every page, managed by an admin.\n"
-                   "Spec: openspec/specs/banner-messages/spec.md")
+                   "Specs: backend/openspec/specs/banner-messages/spec.md, frontend/openspec/specs/banner-messages/spec.md")
     print(f"Story {story}")
     token = xray_token()
     for tag, name, steps in scenarios():
@@ -137,26 +137,13 @@ EPIC = ("Talk page",
         "(+ the image it names), and /actuator/info gives live.since.\n"
         "Contract: GET /v1/talk-links in api/openapi.yaml, written with this Epic's OpenSpec change, "
         "before the stories start.")
-# One story per side, each a vertical slice with its own acceptance scenarios.
-# The back-end layers (migration, repository, service, controller) are tasks of the OpenSpec change, not stories.
-STORIES = [
-    ("Back", "Talk links API",
-     "Public GET /v1/talk-links: the links of the talk (label, url, position), ordered by position, "
-     "inserted at startup by a Liquibase changeset. Implements the contract of the Epic."),
-    ("Front", "Talk page",
-     "Page /links with the links (GET /v1/talk-links), the photo attached to the Epic and the run receipt; "
-     "add Links to the sidebar."),
-]
 
 
 def epic(jira, do_align):
     if do_align:
         align(jira, 60)
     key = create(jira, "Epic", *EPIC)
-    print(f"Epic {key} — {EPIC[0]}")
-    for side, summary, description in STORIES:
-        child = create(jira, "Story", f"[{side}] {summary}", description, parent=key)
-        print(f"  Story {child} — [{side}] {summary}")
+    print(f"Epic {key} — {EPIC[0]} (its [Back] and [Front] stories are created by the orchestrator)")
     print(f"\nNext: gh variable set DEMO_EPIC_KEY --body {key}")
 
 

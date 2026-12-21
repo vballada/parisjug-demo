@@ -4,11 +4,16 @@ This repo is the live demo of the Paris JUG talk "OpenSpec / JIRA / Xray workflo
 One deployable: the Spring Boot app (`backend/`) serves the Angular build (`frontend/`).
 
 ## Workflow
-- Every change goes through OpenSpec: explore → propose → apply → archive (`openspec/`).
+- Every change goes through OpenSpec: explore → propose → apply → archive.
+- Three OpenSpec roots, one change per level (run `openspec` from that folder):
+  - `openspec/` = the Epic: scope, the stories, the contract decisions. No spec delta: archive it with `--skip-specs`.
+  - `backend/openspec/` = the back story: API requirements and their scenarios.
+  - `frontend/openspec/` = the front story: display requirements and their scenarios.
+- Scenarios live in the story changes, so each Xray Test is linked to its story.
 - The Jira key of the Epic or story is written in the change's `proposal.md` (`Jira: APP-nn`) and in the branch name (`APP-nn-short-name`).
 - Pull requests, each title starting with its Jira key: first one for the Epic (its OpenSpec change and the contract), then one per story.
 - Story branches start from the Epic branch as soon as the contract is approved, without waiting for its merge. Merge order: Epic → back → front.
-- A merge that only touches `openspec/`, `api/` or docs is not deployed. Each deploy moves the stories it delivers to Done; the Epic goes to Done with its last story.
+- A merge that only touches an `openspec/` folder (any level), `api/` or docs is not deployed. Each deploy moves the stories it delivers to Done; the Epic goes to Done with its last story.
 
 ## Contract first
 - `api/openapi.yaml` is the only contract between back and front. Change it first, then implement both sides against it.
@@ -34,4 +39,4 @@ One deployable: the Spring Boot app (`backend/`) serves the Angular build (`fron
 ## Never
 - Never commit anything under `run/` (the CI produces the receipt and the photo there).
 - Never commit secrets (`.env`, `.mcp.json`, tokens).
-- Never archive an OpenSpec change before its pull request is merged.
+- Never archive an OpenSpec change before its pull request is merged; the Epic's change waits for its last story's merge.
