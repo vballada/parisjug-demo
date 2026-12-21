@@ -2,3 +2,6 @@ databaseChangeLog:
   - include:
       file: changes/001-banner-message.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/002-talk-link.yaml
+      relativeToChangelogFile: true
