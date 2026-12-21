@@ -18,10 +18,10 @@ the room when the page is projected, and the proof that this very page was shipp
 
 ## Stories
 
-| Side  | Jira summary                                   | Story change                              | Key       |
-| ----- | ---------------------------------------------- | ----------------------------------------- | --------- |
-| Back  | [Back] Talk links API with QR codes            | `backend/openspec/changes/talk-links-api` | to create |
-| Front | [Front] Talk page: links, QR codes and receipt | `frontend/openspec/changes/talk-page-ui`  | to create |
+| Side  | Jira summary                                   | Story change                              | Key    |
+| ----- | ---------------------------------------------- | ----------------------------------------- | ------ |
+| Back  | [Back] Talk links API with QR codes            | `backend/openspec/changes/talk-links-api` | APP-74 |
+| Front | [Front] Talk page: links, QR codes and receipt | `frontend/openspec/changes/talk-page-ui`  | APP-75 |
 
 ### [Back] Talk links API with QR codes
 
