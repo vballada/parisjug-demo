@@ -46,6 +46,11 @@ mentioned = set(re.findall(rf"\b{re.escape(project)}-\d+\b", messages))
 
 stories = jira.search(f"parent = {epic}", fields="summary,status")
 delivered = [s["key"] for s in stories if s["key"] in mentioned]
+if not delivered:
+    # A deploy that delivers no story of the Epic (a chore, a fix) says nothing in Jira and never closes it:
+    # an Epic with no story yet would otherwise look "all done".
+    print(f"No story of {epic} in the deployed commits: nothing to tell Jira.")
+    raise SystemExit(0)
 for key in delivered:
     jira.post(f"/rest/api/3/issue/{key}/comment", {"body": adf(deployed)})
     status = move_to_done(key)
