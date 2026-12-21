@@ -85,8 +85,14 @@ gh variable set DEMO_EPIC_KEY --body APP-63    # the key printed above
 On the day, create one more fresh Epic the same way. Its key will no longer be APP-60 after the rehearsals:
 that is fine, neither the slides nor the QR code depend on it.
 
-## Your own skills
+## The skills
 
-The talk uses three skills on top of OpenSpec (`openspec-jira-sync`, `openspec-acceptance-tests`,
-`project-acceptance-glue`) and the orchestrator. They are not in this repo: copy them into `.claude/skills/`
-(and `.agents/skills/` for Copilot) if you are allowed to reuse them outside work.
+They live in `.agents/skills/` (Copilot) and are linked from `.claude/skills/` (Claude Code):
+
+| Skill | Does |
+| --- | --- |
+| `ship-epic` | The orchestrator: Epic change + contract → Epic PR → approval → [Back] and [Front] stories in Jira → two sub-agents in two git worktrees → two PRs. `archive epic APP-nn` after the last merge. |
+| `openspec-jira-sync` | Story to *En cours* and its branch, the spec published in the story description, then commit, push and PR (`gh pr create`). Never Done, never a comment: the CI does that at deploy. |
+| `openspec-acceptance-tests` | One Xray Test per scenario, created first (`scripts/xray_create_test.py`, Xray API) and linked to its story, then its key in the test. |
+| `backend-acceptance-glue` | Cucumber: one `@APP-nn` scenario per OpenSpec scenario, MockMvc steps, `./mvnw verify`. |
+| `frontend-acceptance-glue` | Playwright: one test per scenario with its `test_key`, API stubbed from the contract's examples. |
