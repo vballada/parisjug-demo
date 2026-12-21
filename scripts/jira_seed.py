@@ -110,7 +110,7 @@ def baseline(jira, do_align):
         align(jira, 42)
     story = create(jira, "Story", "Implement the CRUD for information banner",
                    "Information banner on top of every page, managed by an admin.\n"
-                   "Spec: openspec/specs/banner-messages/spec.md")
+                   "Specs: backend/openspec/specs/banner-messages/spec.md, frontend/openspec/specs/banner-messages/spec.md")
     print(f"Story {story}")
     token = xray_token()
     for tag, name, steps in scenarios():

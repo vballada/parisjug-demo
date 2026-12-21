@@ -3,14 +3,16 @@ githubCopilot:
   cloudAgent: false
 
 context: |
-  Monorepo: backend/ (Spring Boot 4, Java 25, JPA, Liquibase, H2 in memory) and frontend/ (Angular 22).
-  Contract first: api/openapi.yaml is the single contract between back and front; change it before any code.
+  This root is the Epic level. Monorepo: backend/ (Spring Boot 4, Java 25) and frontend/ (Angular 22),
+  each with its own OpenSpec root (backend/openspec/, frontend/openspec/) for its story's change.
   The Spring Boot app serves the Angular build: one deployable, one URL.
+  An Epic change holds: proposal (scope, "Jira: APP-nn" of the Epic, the [Back] and [Front] stories),
+  design (the contract decisions), tasks (contract, then one task per story). It has no spec delta:
+  requirements and scenarios belong to the story changes, and the Epic change is archived with --skip-specs
+  after its last story is merged.
+  Contract first: api/openapi.yaml is the only contract between back and front. The Epic's change writes it,
+  in the same pull request, before any story starts.
   Writes on /v1/** require "Authorization: Bearer <ADMIN_TOKEN>"; reads are public.
-  Every spec scenario is an acceptance criterion and gets exactly one automated test:
-  back = Cucumber scenario in backend/src/test/resources/features, tagged with its Xray Test key (@APP-nn);
-  front = Playwright test in frontend/e2e with a "test_key" annotation.
-  Data that must exist at startup is inserted by a Liquibase changeset (the database is recreated at each start).
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.

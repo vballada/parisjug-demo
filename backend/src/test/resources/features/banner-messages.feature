@@ -1,4 +1,4 @@
-# One scenario per OpenSpec scenario (openspec/specs/banner-messages/spec.md),
+# One scenario per OpenSpec scenario (backend/openspec/specs/banner-messages/spec.md),
 # tagged with the key of its Xray Test so CI results land on the right test in Jira.
 Feature: Banner messages
 
