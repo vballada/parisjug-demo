@@ -63,6 +63,89 @@ paths:
         "204": { description: Deleted }
         "403": { description: Not an admin }
         "404": { description: Unknown message }
+  /v1/talk-links:
+    get:
+      summary: List the useful links of the talk
+      operationId: listTalkLinks
+      responses:
+        "200":
+          description: The talk links, ordered by position
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TalkLink" }
+              example:
+                - id: 3b8e1f0a-6c2d-4e5f-9a1b-0c2d3e4f5a61
+                  title: OpenSpec documentation
+                  url: https://github.com/Fission-AI/OpenSpec
+                  position: 1
+                - id: 4c9f2a1b-7d3e-4f60-8b2c-1d3e4f5a6b72
+                  title: The demo repository
+                  url: https://github.com/vballada/parisjug-demo
+                  position: 2
+                - id: 5da03b2c-8e4f-4071-9c3d-2e4f5a6b7c83
+                  title: The slides
+                  url: https://vballada.github.io/parisjug-slides/
+                  position: 3
+  /v1/talk-links/{id}/qr-code:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: QR code of a talk link's URL (SVG)
+      description: |
+        Encodes exactly the link's url. Error correction M or higher, 4-module quiet zone, black on white,
+        with a viewBox so that it scales to any size.
+      operationId: getTalkLinkQrCode
+      responses:
+        "200":
+          description: The QR code
+          content:
+            image/svg+xml:
+              schema: { type: string }
+              example: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><rect width="29" height="29" fill="#fff"/><path d="M4 4h7v7h-7z" fill="#000"/></svg>'
+        "404": { description: Unknown link }
+  # Read by the front beside the API. Not implemented by the API controllers: documented here so that
+  # both sides (and the front tests' stubs) share their shape.
+  /run/receipt.json:
+    get:
+      summary: Run receipt of the last deploy (static file written by the CI)
+      description: |
+        Written by scripts/make_receipt.py at deploy time, copied into the image and served as a static
+        file. Absent (404) locally and until the CI has produced it.
+      operationId: getRunReceipt
+      responses:
+        "200":
+          description: The receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RunReceipt" }
+        "404": { description: No receipt produced yet }
+  /run/selfie.json:
+    get:
+      summary: Photo attached to the demo Epic (static file written by the CI)
+      description: |
+        Written by scripts/fetch_selfie.py at deploy time. The image itself is served at /run/{file}.
+        Absent (404) when no image is attached to the Epic, and locally.
+      operationId: getSelfie
+      responses:
+        "200":
+          description: The photo's file name and when it was attached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Selfie" }
+        "404": { description: No photo }
+  /actuator/info:
+    get:
+      summary: Application info (Spring Boot Actuator)
+      description: Only the fields the front reads are described; others may be present.
+      operationId: getAppInfo
+      responses:
+        "200":
+          description: Info
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppInfo" }
 components:
   securitySchemes:
     adminToken:
@@ -89,3 +172,90 @@ components:
         severity: { $ref: "#/components/schemas/Severity" }
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
+    TalkLink:
+      type: object
+      required: [id, title, url, position]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, maxLength: 100 }
+        url: { type: string, format: uri, maxLength: 500 }
+        position: { type: integer, minimum: 1, description: "Display order, ascending" }
+      example:
+        id: 3b8e1f0a-6c2d-4e5f-9a1b-0c2d3e4f5a61
+        title: OpenSpec documentation
+        url: https://github.com/Fission-AI/OpenSpec
+        position: 1
+    TestCount:
+      type: object
+      required: [passed, total]
+      properties:
+        passed: { type: integer, minimum: 0 }
+        total: { type: integer, minimum: 0 }
+      example: { passed: 5, total: 5 }
+    RunReceipt:
+      type: object
+      description: Shape written by scripts/make_receipt.py. Null fields are data the CI could not get.
+      required: [epic, jiraKeys, startedAt, builtAt, commit, pullRequests, runUrl, tests, tasks, diff]
+      properties:
+        epic: { type: [string, "null"], description: "Jira key of the demo Epic" }
+        jiraKeys: { type: array, items: { type: string }, description: "The Epic and its children" }
+        startedAt: { type: [string, "null"], format: date-time, description: "When the Epic went to En cours" }
+        builtAt: { type: string, format: date-time }
+        commit: { type: string, description: "Short SHA (7)" }
+        pullRequests: { type: array, items: { type: integer }, description: "Merged since the baseline" }
+        runUrl: { type: [string, "null"], format: uri, description: "The CI run" }
+        tests:
+          type: object
+          required: [back, front]
+          properties:
+            back: { oneOf: [{ $ref: "#/components/schemas/TestCount" }, { type: "null" }], description: "Cucumber" }
+            front: { oneOf: [{ $ref: "#/components/schemas/TestCount" }, { type: "null" }], description: "Playwright" }
+        tasks:
+          type: object
+          required: [done, total]
+          properties:
+            done: { type: integer, minimum: 0 }
+            total: { type: integer, minimum: 0 }
+          description: Ticked / total checkboxes of the OpenSpec changes of the Epic
+        diff:
+          type: [object, "null"]
+          required: [files, insertions, deletions]
+          properties:
+            files: { type: integer, minimum: 0 }
+            insertions: { type: integer, minimum: 0 }
+            deletions: { type: integer, minimum: 0 }
+          description: Since the git tag demo-baseline; null without it
+      example:
+        epic: APP-60
+        jiraKeys: [APP-60, APP-61, APP-62]
+        startedAt: "2027-01-12T19:05:12.000+0100"
+        builtAt: "2027-01-12T18:41:30Z"
+        commit: 3f9c2ab
+        pullRequests: [8, 9, 10]
+        runUrl: https://github.com/vballada/parisjug-demo/actions/runs/123456789
+        tests: { back: { passed: 7, total: 7 }, front: { passed: 6, total: 6 } }
+        tasks: { done: 31, total: 32 }
+        diff: { files: 24, insertions: 812, deletions: 9 }
+    Selfie:
+      type: object
+      required: [file, takenAt]
+      properties:
+        file: { type: string, description: "Image file name, served at /run/{file}" }
+        takenAt: { type: string, format: date-time, description: "When it was attached to the Epic" }
+      example:
+        file: selfie.jpg
+        takenAt: "2027-01-12T19:20:03.512+0100"
+    AppInfo:
+      type: object
+      properties:
+        live:
+          type: object
+          properties:
+            since: { type: string, description: 'When this version went live (date-time), or "starting"' }
+        deploy:
+          type: object
+          properties:
+            commit: { type: string, description: 'Short SHA, or "local"' }
+      example:
+        live: { since: "2027-01-12T18:44:02.118Z" }
+        deploy: { commit: 3f9c2ab }
