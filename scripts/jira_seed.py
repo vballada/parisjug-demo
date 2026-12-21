@@ -1,7 +1,7 @@
 """Fill a personal Jira Cloud site for the demo.
 
   python3 scripts/jira_seed.py baseline   # the past: story APP-42 (Done) + its Xray Tests APP-43..46
-  python3 scripts/jira_seed.py epic       # the talk: Epic APP-60 "Talk page" + 5 stories split by layer
+  python3 scripts/jira_seed.py epic       # the talk: Epic APP-60 "Talk page" only (the orchestrator creates its stories)
 
 Keys are aligned on the slides (APP-42, APP-60) by burning issue numbers: the script creates and deletes
 placeholder issues until the next key is the expected one. Use --no-align to keep Jira's next numbers,
@@ -135,23 +135,13 @@ EPIC = ("Talk page",
         "- The slides: <your slides URL>\n"
         "The receipt and the photo are produced by the CI: /run/receipt.json, /run/selfie.json "
         "(+ the image it names), and /actuator/info gives live.since.")
-STORIES = [
-    ("Back", "OpenAPI contract for the talk links", "Add GET /v1/talk-links to api/openapi.yaml."),
-    ("Back", "Liquibase migration for the talk links", "Table talk_link (label, url, position) with the links of the Epic."),
-    ("Back", "Talk links repository and service", "Read the links ordered by position."),
-    ("Back", "Talk links controller", "Expose GET /v1/talk-links (public)."),
-    ("Front", "Talk page", "Page /links with the links, the photo and the run receipt; add Links to the sidebar."),
-]
 
 
 def epic(jira, do_align):
     if do_align:
         align(jira, 60)
     key = create(jira, "Epic", *EPIC)
-    print(f"Epic {key} — {EPIC[0]}")
-    for side, summary, description in STORIES:
-        child = create(jira, "Story", f"[{side}] {summary}", description, parent=key)
-        print(f"  Story {child} — [{side}] {summary}")
+    print(f"Epic {key} — {EPIC[0]} (its [Back] and [Front] stories are created by the orchestrator)")
     print(f"\nNext: gh variable set DEMO_EPIC_KEY --body {key}")
 
 
