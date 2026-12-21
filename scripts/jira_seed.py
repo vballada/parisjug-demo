@@ -128,11 +128,12 @@ def baseline(jira, do_align):
 
 EPIC = ("Talk page",
         "A /links page for the Paris JUG audience, shipped live during the talk.\n"
-        "It shows: the useful links of the talk, the photo attached to this Epic, and the run receipt.\n"
+        "It shows: the useful links of the talk, each with a QR code of its URL (readable from the back of the room "
+        "when the page is projected), the photo attached to this Epic, and the run receipt.\n"
         "Links:\n"
         "- OpenSpec documentation: https://github.com/Fission-AI/OpenSpec\n"
-        "- The demo repository: <your GitHub repo URL>\n"
-        "- The slides: <your slides URL>\n"
+        "- The demo repository: https://github.com/vballada/parisjug-demo\n"
+        "- The slides: https://vballada.github.io/parisjug-slides/\n"
         "The receipt and the photo are produced by the CI: /run/receipt.json, /run/selfie.json "
         "(+ the image it names), and /actuator/info gives live.since.\n"
         "Contract: GET /v1/talk-links in api/openapi.yaml, written with this Epic's OpenSpec change, "

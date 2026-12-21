@@ -6,7 +6,7 @@ One deployable: the Spring Boot app (`backend/`) serves the Angular build (`fron
 ## Workflow
 - Every change goes through OpenSpec: explore → propose → apply → archive.
 - Three OpenSpec roots, one change per level (run `openspec` from that folder):
-  - `openspec/` = the Epic: scope, the stories, the contract decisions. No spec delta: archive it with `--skip-specs`.
+  - `openspec/` = the Epic: scope, the stories, the contract decisions. No spec delta: its `.openspec.yaml` declares `skip_specs: true`.
   - `backend/openspec/` = the back story: API requirements and their scenarios.
   - `frontend/openspec/` = the front story: display requirements and their scenarios.
 - Scenarios live in the story changes, so each Xray Test is linked to its story.
@@ -14,6 +14,11 @@ One deployable: the Spring Boot app (`backend/`) serves the Angular build (`fron
 - Pull requests, each title starting with its Jira key: first one for the Epic (its OpenSpec change and the contract), then one per story.
 - Story branches start from the Epic branch as soon as the contract is approved, without waiting for its merge. Merge order: Epic → back → front.
 - A merge that only touches an `openspec/` folder (any level), `api/` or docs is not deployed. Each deploy moves the stories it delivers to Done; the Epic goes to Done with its last story.
+
+## Skills (`.agents/skills/`, linked from `.claude/skills/`)
+- `ship-epic`: the orchestrator (`ship epic APP-nn`, `archive epic APP-nn`).
+- `openspec-jira-sync`, `openspec-acceptance-tests`: Jira and Xray around any OpenSpec change, at any level.
+- `backend-acceptance-glue` (Cucumber), `frontend-acceptance-glue` (Playwright): how each side writes its acceptance tests.
 
 ## Contract first
 - `api/openapi.yaml` is the only contract between back and front. Change it first, then implement both sides against it.

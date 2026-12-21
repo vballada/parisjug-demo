@@ -8,8 +8,8 @@ context: |
   The Spring Boot app serves the Angular build: one deployable, one URL.
   An Epic change holds: proposal (scope, "Jira: APP-nn" of the Epic, the [Back] and [Front] stories),
   design (the contract decisions), tasks (contract, then one task per story). It has no spec delta:
-  requirements and scenarios belong to the story changes, and the Epic change is archived with --skip-specs
-  after its last story is merged.
+  requirements and scenarios belong to the story changes, so its .openspec.yaml declares "skip_specs: true"
+  (validate then accepts zero deltas). The Epic change is archived after its last story is merged.
   Contract first: api/openapi.yaml is the only contract between back and front. The Epic's change writes it,
   in the same pull request, before any story starts.
   Writes on /v1/** require "Authorization: Bearer <ADMIN_TOKEN>"; reads are public.
