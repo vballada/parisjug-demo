@@ -1,0 +1,81 @@
+<h1>Links</h1>
+
+@if (liveSince(); as since) {
+  <p class="live" data-testid="live-since">Live since {{ since | date: 'd MMM y, HH:mm' }}</p>
+}
+
+<section class="links" aria-label="Talk links">
+  @for (link of links(); track link.id) {
+    <article class="card" data-testid="talk-link-card">
+      <h2 data-testid="talk-link-title">{{ link.title }}</h2>
+      <a [href]="link.url" target="_blank" rel="noopener" data-testid="talk-link-url">{{ link.url }}</a>
+      <img
+        class="qr"
+        [src]="qrCodeUrl(link.id)"
+        [alt]="'QR code for ' + link.title"
+        data-testid="talk-link-qr"
+      />
+    </article>
+  }
+</section>
+
+@if (selfie(); as photo) {
+  <figure class="photo" data-testid="selfie">
+    <img [src]="photoUrl(photo.file)" alt="Photo of the room" data-testid="selfie-image" />
+    <figcaption data-testid="selfie-taken-at">Taken {{ photo.takenAt | date: 'd MMM y, HH:mm' }}</figcaption>
+  </figure>
+}
+
+<section class="receipt" aria-label="Run receipt">
+  <h2>Run receipt</h2>
+  @if (receipt(); as r) {
+    <dl data-testid="receipt">
+      <dt>Epic</dt>
+      <dd data-testid="receipt-epic">{{ r.epic ?? '—' }}</dd>
+      <dt>Jira keys</dt>
+      <dd data-testid="receipt-jira-keys">{{ r.jiraKeys.length ? r.jiraKeys.join(', ') : '—' }}</dd>
+      <dt>Commit</dt>
+      <dd data-testid="receipt-commit">{{ r.commit }}</dd>
+      <dt>Pull requests</dt>
+      <dd data-testid="receipt-pull-requests">
+        @for (pr of r.pullRequests; track pr; let last = $last) {
+          #{{ pr }}{{ last ? '' : ', ' }}
+        } @empty {
+          —
+        }
+      </dd>
+      <dt>Back tests</dt>
+      <dd data-testid="receipt-tests-back">
+        {{ r.tests.back ? r.tests.back.passed + ' / ' + r.tests.back.total : '—' }}
+      </dd>
+      <dt>Front tests</dt>
+      <dd data-testid="receipt-tests-front">
+        {{ r.tests.front ? r.tests.front.passed + ' / ' + r.tests.front.total : '—' }}
+      </dd>
+      <dt>Tasks done</dt>
+      <dd data-testid="receipt-tasks">{{ r.tasks.done }} / {{ r.tasks.total }}</dd>
+      <dt>Diff</dt>
+      <dd data-testid="receipt-diff">
+        @if (r.diff; as d) {
+          {{ d.files }} files, +{{ d.insertions }} −{{ d.deletions }}
+        } @else {
+          —
+        }
+      </dd>
+      <dt>CI run</dt>
+      <dd data-testid="receipt-run-url">
+        @if (r.runUrl) {
+          <a [href]="r.runUrl" target="_blank" rel="noopener">{{ r.runUrl }}</a>
+        } @else {
+          —
+        }
+      </dd>
+      <dt>Started</dt>
+      <dd data-testid="receipt-started-at">{{ r.startedAt ? (r.startedAt | date: 'd MMM y, HH:mm') : '—' }}</dd>
+      <dt>Built</dt>
+      <dd data-testid="receipt-built-at">{{ r.builtAt | date: 'd MMM y, HH:mm' }}</dd>
+    </dl>
+  } @else if (receipt() === null) {
+    <p data-testid="no-receipt">No receipt available yet.</p>
+  }
+</section>
