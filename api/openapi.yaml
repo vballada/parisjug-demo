@@ -63,6 +63,22 @@ paths:
         "204": { description: Deleted }
         "403": { description: Not an admin }
         "404": { description: Unknown message }
+  /v1/talk-links:
+    get:
+      summary: List the useful links of the talk
+      operationId: listTalkLinks
+      responses:
+        "200":
+          description: Links of the talk, sorted by position
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TalkLink" }
+              example:
+                - { label: "OpenSpec documentation", url: "https://github.com/Fission-AI/OpenSpec", position: 1 }
+                - { label: "The demo repository", url: "https://github.com/vballada/parisjug-demo", position: 2 }
+                - { label: "The slides", url: "https://vballada.github.io/parisjug-slides/", position: 3 }
 components:
   securitySchemes:
     adminToken:
@@ -89,3 +105,11 @@ components:
         severity: { $ref: "#/components/schemas/Severity" }
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
+    TalkLink:
+      type: object
+      required: [label, url, position]
+      properties:
+        label: { type: string, maxLength: 100 }
+        url: { type: string, format: uri, maxLength: 500, description: "Absolute URL, encoded as is in the QR code" }
+        position: { type: integer, minimum: 1, description: "Display order, unique" }
+      example: { label: "OpenSpec documentation", url: "https://github.com/Fission-AI/OpenSpec", position: 1 }
