@@ -1,0 +1,52 @@
+<h1>Links</h1>
+
+@if (linksFailed()) {
+  <p class="notice" role="alert" data-testid="links-error">The links cannot be loaded.</p>
+}
+<ul class="links">
+  @for (link of links(); track link.id) {
+    <li class="link" data-testid="talk-link">
+      <h2 data-testid="link-title">{{ link.title }}</h2>
+      <svg
+        class="qr"
+        role="img"
+        data-testid="link-qr"
+        [attr.aria-label]="'QR code of ' + link.url"
+        [attr.viewBox]="'0 0 ' + link.qr.size + ' ' + link.qr.size"
+        shape-rendering="crispEdges"
+      >
+        <path [attr.d]="link.qr.path" fill="#000" />
+      </svg>
+      <a [href]="link.url" target="_blank" rel="noopener" data-testid="link-url">{{ link.url }}</a>
+    </li>
+  }
+</ul>
+
+<div class="proof">
+  @if (photo(); as src) {
+    <img
+      class="photo"
+      [src]="src"
+      alt="The audience during the talk"
+      data-testid="photo"
+      (error)="photoBroken.set(true)"
+    />
+  }
+  @if (receipt()) {
+    <section class="receipt" aria-labelledby="receipt-title" data-testid="receipt">
+      <h2 id="receipt-title">Run receipt</h2>
+      <dl>
+        @for (row of rows(); track row.id) {
+          <div class="row">
+            <dt>{{ row.label }}</dt>
+            <dd [class.unknown]="row.value === null" [attr.data-testid]="'receipt-' + row.id">
+              {{ row.value ?? 'unknown' }}
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+  } @else if (receipt() === null) {
+    <p class="notice" data-testid="receipt-missing">No receipt yet.</p>
+  }
+</div>
