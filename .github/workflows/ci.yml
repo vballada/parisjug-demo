@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
   packages: write
+  deployments: read # scripts/deploy_range.sh: the commit of the last successful production deployment
 
 env:
   # Steps that talk to Jira, Xray or Render are skipped until their secrets exist.
@@ -149,6 +150,7 @@ jobs:
         id: live
         env:
           BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: bash scripts/deploy_range.sh "$APP_URL" "$BEFORE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with: { path: results }
