@@ -1,14 +1,14 @@
 ## 1. Page
 
-- [ ] 1.1 Types mirroring the `TalkLink` schema and the run files, and the service that reads them
-- [ ] 1.2 QR codes as SVG images with `qrcode`
-- [ ] 1.3 Talk page component: links, photo, receipt, each hidden when its source is missing
-- [ ] 1.4 Route `/links` in `app.routes.ts` and sidebar link in `app.html`
+- [x] 1.1 Types mirroring the `TalkLink` schema and the run files, and the service that reads them
+- [x] 1.2 QR codes as SVG images with `qrcode`
+- [x] 1.3 Talk page component: links, photo, receipt, each hidden when its source is missing
+- [x] 1.4 Route `/links` in `app.routes.ts` and sidebar link in `app.html`
 
 ## 2. Tests
 
-- [ ] 2.1 Unit tests of the page and of the date handling
-- [ ] 2.2 Playwright test of each scenario in `e2e/talk-page.spec.ts`, with its Xray Test key
+- [x] 2.1 Unit tests of the page and of the date handling
+- [x] 2.2 Playwright test of each scenario in `e2e/talk-page.spec.ts`, with its Xray Test key
 
 ## 3. Checks
 

@@ -1,0 +1,14 @@
+h1 { margin-top: 0; }
+a { color: #7dd3c8; }
+.links { display: flex; flex-wrap: wrap; gap: 32px; margin: 0; padding: 0; list-style: none; }
+.links li { display: flex; flex-direction: column; gap: 12px; width: 360px; }
+.links a { font-size: 1.4rem; font-weight: 600; }
+.qr { width: 360px; height: 360px; margin-top: auto; border-radius: 8px; background: #fff; }
+.proof { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; margin-top: 40px; }
+.photo { max-width: min(560px, 100%); border-radius: 8px; }
+.receipt { padding: 24px; border: 1px solid #3a3a3a; border-radius: 8px; background: #141414; }
+.receipt h2 { margin: 0 0 16px; }
+.receipt dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 0; font-size: 1.1rem; }
+.receipt dt { color: #aaa; }
+.receipt dd { margin: 0; font-variant-numeric: tabular-nums; }
+.receipt .duration { color: #7dd3c8; font-weight: 700; }
