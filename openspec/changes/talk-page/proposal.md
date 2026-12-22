@@ -16,8 +16,8 @@ feature was specified, built and shipped live.
 
 | Side  | Jira summary                                       | Story change                                       | Key       |
 | ----- | -------------------------------------------------- | -------------------------------------------------- | --------- |
-| Back  | [Back] Talk links API                              | `backend/openspec/changes/talk-links-api`          | to create |
-| Front | [Front] Talk page with QR codes, photo and receipt | `frontend/openspec/changes/talk-page-ui`           | to create |
+| Back  | [Back] Talk links API                              | `backend/openspec/changes/talk-links-api`          | APP-174   |
+| Front | [Front] Talk page with QR codes, photo and receipt | `frontend/openspec/changes/talk-page-ui`           | APP-175   |
 
 ### [Back] Talk links API
 
