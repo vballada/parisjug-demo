@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # scripts/tested_run.sh: the results of the pull request run that main reuses
   packages: write
   deployments: read # scripts/deploy_range.sh: the commit of the last successful production deployment
 
@@ -18,8 +19,42 @@ env:
   HAS_RENDER: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
 
 jobs:
+  changes:
+    name: App changed?
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+      hash: ${{ steps.hash.outputs.hash }}
+      reuse: ${{ steps.reuse.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: diff
+        name: Files outside openspec/ (any level), api/ and docs
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # The Epic's pull request (OpenSpec change + contract) changes nothing that runs: no tests, no deploy.
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) app=$(bash scripts/app_changed.sh HEAD^1 HEAD) ;; # HEAD = the merge into main
+            push) app=$(bash scripts/app_changed.sh "$BEFORE" "$GITHUB_SHA") ;;
+            *) app=true ;;
+          esac
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+      - id: hash
+        name: Hash of the app files
+        run: echo "hash=$(bash scripts/tested_run.sh hash HEAD)" | tee -a "$GITHUB_OUTPUT"
+      - id: reuse
+        name: Pull request run that tested the same files
+        if: github.event_name == 'push' && steps.diff.outputs.app == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "run=$(bash scripts/tested_run.sh find "${{ steps.hash.outputs.hash }}")" | tee -a "$GITHUB_OUTPUT"
+
   backend:
     name: Back · Cucumber
+    needs: changes
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.reuse == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +70,8 @@ jobs:
 
   frontend:
     name: Front · unit tests + build
+    needs: changes
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.reuse == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,8 +114,34 @@ jobs:
         if: always()
         with: { name: playwright, path: frontend/test-results/junit.xml, if-no-files-found: ignore }
 
+  tests:
+    name: Tests green
+    # What a merge waits for (ship-epic auto): the tests, not the Xray upload that follows them.
+    needs: [changes, backend, frontend, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tests passed, reused, or not needed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          APP: ${{ needs.changes.outputs.app }}
+          REUSE: ${{ needs.changes.outputs.reuse }}
+          RESULTS: ${{ needs.backend.result }} ${{ needs.frontend.result }} ${{ needs.e2e.result }}
+        run: |
+          echo "changes=$CHANGES app=$APP reuse=$REUSE results=$RESULTS"
+          [ "$CHANGES" = success ] || exit 1
+          if [ "$APP" = false ]; then echo "No app file changed: nothing to test"; exit 0; fi
+          if [ -n "$REUSE" ]; then echo "Same app files already tested by run $REUSE"; exit 0; fi
+          [ "$RESULTS" = "success success success" ]
+          echo "${{ github.run_id }}" > tested.txt
+      - name: Mark these app files as tested
+        if: github.event_name == 'pull_request' && needs.e2e.result == 'success'
+        uses: actions/upload-artifact@v4
+        with: { name: 'tested-${{ needs.changes.outputs.hash }}', path: tested.txt, retention-days: 1, overwrite: true }
+
   xray:
     name: Send results to Xray
+    # Results reused on main were already sent by the pull request run.
     needs: [backend, e2e]
     if: ${{ always() && needs.backend.result != 'skipped' }}
     runs-on: ubuntu-latest
@@ -111,27 +174,13 @@ jobs:
         if: env.HAS_XRAY != 'true'
         run: echo "Add XRAY_CLIENT_ID / XRAY_CLIENT_SECRET to send results to Xray."
 
-  changes:
-    name: App changed?
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    outputs:
-      app: ${{ steps.diff.outputs.app }}
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - id: diff
-        name: Files outside openspec/ (any level), api/ and docs
-        run: |
-          # The Epic's pull request (OpenSpec change + contract) changes nothing that runs: no deploy for it.
-          echo "app=$(bash scripts/app_changed.sh ${{ github.event.before }} ${{ github.sha }})" | tee -a "$GITHUB_OUTPUT"
-
   superseded:
     name: Newer app version on main?
     # Outside the deploy's concurrency group: a job that joins the group already cancels the deploy in progress,
     # so an older run whose tests end last would cancel the newer deploy. Runs right before the deploy.
-    needs: [backend, frontend, e2e, changes]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
+    needs: [changes, tests]
+    # !cancelled(): the test jobs are skipped when their results are reused, and a skipped job would skip this one.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true' && needs.tests.result == 'success' }}
     runs-on: ubuntu-latest
     outputs:
       newer: ${{ steps.check.outputs.newer }}
@@ -147,9 +196,9 @@ jobs:
 
   deploy:
     name: Deploy to production
-    needs: superseded
+    needs: [changes, superseded]
     # An older version never deploys over a newer one: the newer run ships both.
-    if: needs.superseded.outputs.newer == 'false'
+    if: ${{ !cancelled() && needs.superseded.result == 'success' && needs.superseded.outputs.newer == 'false' }}
     runs-on: ubuntu-latest
     # A newer merge cancels a deploy still in progress and ships both: the Jira range starts at the live commit.
     concurrency: { group: deploy-production, cancel-in-progress: true }
@@ -170,7 +219,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/deploy_range.sh "$APP_URL" "$BEFORE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
-        with: { path: results }
+        with:
+          path: results
+          run-id: ${{ needs.changes.outputs.reuse || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Selfie from the Jira Epic
         if: env.HAS_JIRA == 'true' && env.DEMO_EPIC_KEY != ''
         run: python3 scripts/fetch_selfie.py run/

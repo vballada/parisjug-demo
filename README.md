@@ -61,7 +61,10 @@ Each Jira, Xray or Render step is skipped until its secrets exist, so the pipeli
 ## The pipeline (`.github/workflows/ci.yml`)
 
 Pull requests and `main`: back tests (Cucumber) · front tests + build · full app + Playwright ·
-results imported into Xray (Cucumber JSON by `@APP-nn` tag, JUnit by `test_key`).
+`Tests green` (what a merge waits for) · results imported into Xray (Cucumber JSON by `@APP-nn` tag, JUnit by `test_key`).
+Nothing is tested when only an `openspec/` folder, `api/`, the skills or docs changed (the Epic's pull request).
+On `main`, when a pull request run of the last day already tested exactly the same app files, its results are reused
+(`scripts/tested_run.sh`) and the deploy starts at once; otherwise all the tests run again.
 
 `main` only: photo from the Epic · `run/receipt.json` · Docker image to GHCR · Render deploy hook ·
 wait until `/actuator/info` shows the new commit · Jira comment "🚀 Deployed…" on the stories it delivers, moved to Done; the Epic goes to Done with its last story.
