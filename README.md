@@ -66,6 +66,7 @@ results imported into Xray (Cucumber JSON by `@APP-nn` tag, JUnit by `test_key`)
 `main` only: photo from the Epic · `run/receipt.json` · Docker image to GHCR · Render deploy hook ·
 wait until `/actuator/info` shows the new commit · Jira comment "🚀 Deployed…" on the stories it delivers, moved to Done; the Epic goes to Done with its last story.
 A merge that only touches an `openspec/` folder (any level), `api/` or docs (the Epic's pull request) is not deployed.
+A run whose commit is older than another app change on `main` does not deploy either: the newer run ships both.
 
 ## On stage
 
