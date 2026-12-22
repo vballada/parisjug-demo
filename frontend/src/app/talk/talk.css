@@ -1,0 +1,24 @@
+h1 { margin: 0 0 24px; }
+.error { padding: 16px 20px; border-left: 4px solid #ff8a80; background: #2b2020; font-size: 1.15rem; }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.links a { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; box-sizing: border-box; padding: 20px; border-radius: 12px; background: #fff; color: #111; text-align: center; text-decoration: none; }
+.links a:hover .label { text-decoration: underline; }
+.links a:focus-visible { outline: 4px solid #7dd3c8; outline-offset: 3px; }
+.label { font-size: 1.6rem; font-weight: 600; }
+.links app-qr-code { max-width: 480px; }
+.url { max-width: 100%; color: #444; overflow-wrap: anywhere; }
+.proof { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; margin-top: 24px; }
+.photo { max-width: 100%; max-height: 480px; border-radius: 12px; }
+.receipt { flex: 1 1 280px; min-width: 0; box-sizing: border-box; padding: 24px; border-radius: 12px; background: #262626; font-size: 1.15rem; }
+.receipt h2 { margin: 0 0 16px; }
+.receipt dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 24px; margin: 0; }
+.receipt dt { color: #b5b5b5; }
+.receipt dd { margin: 0; overflow-wrap: anywhere; }
+.receipt .list { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.receipt a { color: #7dd3c8; }
+@media (max-width: 600px) {
+  .links a, .receipt { padding: 12px; }
+  .label { font-size: 1.2rem; }
+  .receipt dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .receipt dd { margin-bottom: 10px; }
+}
