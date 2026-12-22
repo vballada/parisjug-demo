@@ -133,7 +133,8 @@ jobs:
     needs: [backend, frontend, e2e, changes]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
-    concurrency: { group: deploy-production, cancel-in-progress: false }
+    # A newer merge cancels a deploy still in progress and ships both: the Jira range starts at the live commit.
+    concurrency: { group: deploy-production, cancel-in-progress: true }
     environment: production
     env:
       JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
@@ -144,6 +145,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
+      - name: Commit live before this deploy
+        id: live
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: bash scripts/deploy_range.sh "$APP_URL" "$BEFORE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with: { path: results }
       - name: Selfie from the Jira Epic
@@ -158,14 +164,28 @@ jobs:
           cat run/receipt.json
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
-      - name: Build and push the image
+      - name: Image name and short commit
+        id: image
         run: |
-          image=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "name=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+          echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # A single image manifest, as docker push gave before (no attestation index for Render to pull).
+          provenance: false
+          build-args: GIT_COMMIT=${{ steps.image.outputs.short }}
           # The source label links the image to this repo, which lets GITHUB_TOKEN publish it.
-          docker build --build-arg GIT_COMMIT=${GITHUB_SHA::7} \
-            --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} \
-            -t $image:latest -t $image:${GITHUB_SHA::7} .
-          docker push --all-tags $image
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.short }}
+          # Layer cache (npm ci, Maven dependencies) kept between runs; mode=max caches the build stages too.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
       - name: Deploy on Render
         if: env.HAS_RENDER == 'true'
         run: curl -sf -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"; echo
@@ -180,4 +200,4 @@ jobs:
           echo "The new version did not go live in 10 minutes"; exit 1
       - name: Tell Jira
         if: env.HAS_JIRA == 'true' && env.DEMO_EPIC_KEY != '' && env.HAS_RENDER == 'true'
-        run: python3 scripts/jira_deployed.py --commit ${GITHUB_SHA::7} --range ${{ github.event.before }}..${{ github.sha }}
+        run: python3 scripts/jira_deployed.py --commit ${GITHUB_SHA::7} --range ${{ steps.live.outputs.range }}
