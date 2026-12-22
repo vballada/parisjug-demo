@@ -18,8 +18,11 @@
   - APP-252, branch `APP-252-talk-links-api`, https://github.com/vballada/parisjug-demo/pull/33
   - Xray Tests: APP-254 (display order), APP-255 (anyone lists the links)
   - Run: `./mvnw -B verify` green (5 Cucumber scenarios). Not run: the changeset on Postgres
-- [ ] 3.2 Front story: pull request opened
+- [x] 3.2 Front story: pull request opened
   - sub-agent: a93ad80fbcdd9fb68
+  - APP-253, branch `APP-253-talk-page-ui`, https://github.com/vballada/parisjug-demo/pull/34
+  - Xray Tests: APP-256 to APP-261, one per scenario
+  - Run: 13 unit tests, build, 8 Playwright tests green. Not run: the page with a real receipt and photo, a phone scan of the projected QR codes
 
 ## 4. Close
 
