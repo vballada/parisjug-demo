@@ -70,8 +70,9 @@ A merge that only touches an `openspec/` folder (any level), `api/` or docs (the
 ## On stage
 
 1. Open the app (it wakes Render's free tier): the banner is there, `/links` shows **404**.
-2. `ship epic APP-60`, then take a selfie with the screen behind you and attach it to APP-60 (Jira mobile app).
-3. The orchestrator writes the contract, you approve it, two sub-agents open two pull requests.
+2. `ship epic APP-60 auto` (`auto`: no approval question, the contract is shown and approved), then take a selfie with the screen behind you and attach it to APP-60 (Jira mobile app).
+3. The orchestrator writes the contract and opens the Epic pull request, then two sub-agents open two pull requests.
+   Without `auto`, it stops for your approval of the Epic pull request first.
 4. CI green → merge → deploy. At the end: open `/links` (or scan the QR code on the last slide).
 
 ## Reset between rehearsals

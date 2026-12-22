@@ -21,6 +21,12 @@ In chat, short lines, in this order:
    request creation included: this approval covers them).
 7. **`DEGRADED:`** so far.
 
+## Auto-approval (`ship epic <EPIC> auto`)
+
+The demo mode: print the report above, then "Auto-approved (demo mode): creating the stories." and go on
+with Phase 5; no question, no amend loop. The Epic pull request is still the record of what was approved.
+The [contract amendment](#contract-amendment) below is never auto-approved.
+
 ## Question
 
 Ask once (Claude Code: AskUserQuestion; Copilot CLI: ask_user):
