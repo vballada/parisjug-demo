@@ -6,9 +6,9 @@
 
 ## 2. Jira
 
-- [ ] 2.1 [Back] story created
-- [ ] 2.2 [Front] story created
-- [ ] 2.3 Story keys recorded in proposal.md
+- [x] 2.1 [Back] story created (APP-252)
+- [x] 2.2 [Front] story created (APP-253)
+- [x] 2.3 Story keys recorded in proposal.md
 - [ ] 2.4 Epic description block written
 
 ## 3. Stories

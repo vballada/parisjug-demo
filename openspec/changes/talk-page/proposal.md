@@ -14,8 +14,8 @@ talk and the proof that this page was shipped live: the photo taken at the start
 
 | Side  | Jira summary                          | Story change     | Key       |
 | ----- | ------------------------------------- | ---------------- | --------- |
-| Back  | [Back] Talk links API                 | `talk-links-api` | to create |
-| Front | [Front] Links page with photo and receipt | `talk-page-ui`   | to create |
+| Back  | [Back] Talk links API                 | `talk-links-api` | APP-252 |
+| Front | [Front] Links page with photo and receipt | `talk-page-ui`   | APP-253 |
 
 ### [Back] Talk links API
 
