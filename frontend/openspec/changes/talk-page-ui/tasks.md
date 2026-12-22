@@ -12,5 +12,5 @@
 
 ## 3. Checks
 
-- [ ] 3.1 `npx ng test --watch=false` and `npx ng build`
-- [ ] 3.2 `npx playwright test` against the full app
+- [x] 3.1 `npx ng test --watch=false` and `npx ng build`
+- [x] 3.2 `npx playwright test` against the full app
