@@ -63,6 +63,18 @@ paths:
         "204": { description: Deleted }
         "403": { description: Not an admin }
         "404": { description: Unknown message }
+  /v1/talk-links:
+    get:
+      summary: List the links of the talk
+      operationId: listTalkLinks
+      responses:
+        "200":
+          description: All the links, in display order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TalkLink" }
 components:
   securitySchemes:
     adminToken:
@@ -89,3 +101,18 @@ components:
         severity: { $ref: "#/components/schemas/Severity" }
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
+    TalkLink:
+      type: object
+      required: [id, label, url, qrCode]
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string, maxLength: 100 }
+        url: { type: string, format: uri, maxLength: 500 }
+        qrCode:
+          type: string
+          description: "QR code of the url: an SVG image as a data URI (data:image/svg+xml;base64,...), usable as an image source"
+      example:
+        id: 3b0c5f1e-7a42-4d6b-9c58-1f2e3d4c5b6a
+        label: OpenSpec documentation
+        url: https://github.com/Fission-AI/OpenSpec
+        qrCode: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5IDkiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIDBoOXY5SDB6Ii8+PHBhdGggZD0iTTEgMWgzdjNIMXpNNSAxaDN2M0g1ek0xIDVoM3YzSDF6Ii8+PC9zdmc+"
