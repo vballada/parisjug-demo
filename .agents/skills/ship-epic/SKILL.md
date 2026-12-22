@@ -198,11 +198,11 @@ the run. A `CONTRACT_CHANGE` from a story is **not** auto-approved: it still ask
    in the background, continued with SendMessage; Copilot CLI: a background task, continued with
    `write_agent`). Write their ids under task 3 in `tasks.md`. Wait for their notifications; do not poll.
 3. Handle each status line:
-   - `PROPOSED` → check, in its worktree: the story change exists under its root with `Jira: <KEY>`;
-     `git diff <EPIC_BRANCH> -- api/` is empty (contract untouched); `jira-tests.md` has one key per
-     scenario (or the run says why not). Then send it: **"Apply: continue with the apply steps."**
-     Contract touched → handle as `CONTRACT_CHANGE`.
-   - `DONE` → record branch, pull request URL, Xray Test keys, checks run / not run under its task; tick it.
+   - `DONE` → check, in its worktree: the story change exists under its root with `Jira: <KEY>`;
+     `git diff $(git merge-base <EPIC_BRANCH> HEAD) HEAD -- api/` is empty (contract untouched); `jira-tests.md`
+     has one key per scenario (or the run says why not). A failed check → send the sub-agent what to fix;
+     contract touched → handle as `CONTRACT_CHANGE`. Then record branch, pull request URL, Xray Test keys, checks
+     run / not run under its task; tick it.
    - `BLOCKED` → record why and what the user must do; the other side continues.
    - `CONTRACT_CHANGE` → show the user the item, the proposed diff of `api/openapi.yaml`, the evidence and
      the impact on the other side ([approval-step.md § Contract amendment](references/approval-step.md#contract-amendment)).
@@ -232,24 +232,28 @@ Without `auto`, the run ends at Phase 7: the user merges. With `auto`, the run m
 only green pull requests, in order, and nothing after a failure.
 
 1. For each pull request, Epic, back, front: take its head commit
-   (`gh pr view <n> --json headRefOid,state,mergeable`), find the CI run of that commit
-   (`gh run list --commit <sha> --json databaseId,status,conclusion`; none yet → wait 10 s and look
-   again, up to 2 min) and wait for it: `gh run watch <id> --exit-status`. Watch the three runs in
-   parallel (one background command each, or one after the other: they run at the same time anyway).
-2. All three green and `mergeable` → merge in this order, one right after the other, with merge commits
-   (the merge messages carry the branch names, which `jira_deployed.py` reads):
-   `gh pr merge <epic> --merge`, then `gh pr merge <back> --merge`, then `gh pr merge <front> --merge`.
+   (`gh pr view <n> --json headRefOid,state,mergeable`) and wait, up to 15 min, for the check **`Tests green`** of
+   that commit, the three in parallel (one background command each, looking every 5 s):
+   `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs?check_name=Tests%20green" --jq '.check_runs[0].conclusion // empty'`.
+   `success` = the tests passed, or no app file changed (the Epic: seconds). Do not wait for the whole run: the
+   Xray upload goes on after the merge, and step 4 checks it.
+2. All three `success` and `mergeable` → merge in this order, one right after the other, with merge commits
+   (the merge messages carry the branch names, which `jira_deployed.py` reads) and only the commit that was
+   tested: `gh pr merge <epic> --merge --match-head-commit <sha>`, then the back, then the front the same way.
    Check each merge (`gh pr view <n> --json state` is `MERGED`) before the next one. Already `MERGED`
    (resume) → skip it.
-3. A run failed, a pull request is not mergeable, or a merge failed → merge nothing more, stop, and
+3. A `Tests green` check failed or never came, a pull request is not mergeable, or a merge failed → merge nothing more, stop, and
    report which one and why, with its run URL. Pull requests already merged stay merged; the user merges
    the rest by hand once fixed, in the same order.
-4. Follow the deploy, read-only: the CI run of the front merge commit on `main`
+4. Follow the deploy, read-only (it reuses the front pull request's test results when the app files are
+   identical: `App changed?` prints the run): the CI run of the front merge commit on `main`
    (`gh run list --branch main --commit <sha>`), `gh run watch <id> --exit-status`. Then check
    `$APP_URL/actuator/info` (`deploy.commit` = the front merge commit, short) and read the three Jira
    issues (`jira_get_issue`): the stories and the Epic should be in a `done` category. Never move them
    yourself: an issue not done is a `DEGRADED:` line ("Jira not moved by the deploy: <keys>; check the
    Tell Jira step of <run URL>").
+   Last, the `Send results to Xray` job of the back and front pull request runs must be `success` (wait for it if
+   it still runs): failed → `DEGRADED:` with the run URL and `gh run rerun <id> --failed`.
 5. Report: merge times, deploy run URL, time from the first merge to live, the Jira statuses, and
    "After the talk: `archive epic <EPIC>`."
 

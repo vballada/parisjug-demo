@@ -9,7 +9,6 @@ The first line of every answer is exactly one of:
 
 | Status            | Meaning                                                                                                                        |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `PROPOSED`        | Story change proposed, spec published in Jira, Xray Tests created; waits for "Apply"                                           |
 | `DONE`            | Pull request open; the report follows                                                                                          |
 | `BLOCKED`         | Cannot finish; why and what a human must do follow                                                                             |
 | `CONTRACT_CHANGE` | `api/openapi.yaml` does not hold; nothing depending on it committed; item, proposed diff, evidence follow. Waits for the reply |
@@ -25,7 +24,7 @@ A reply from the orchestrator arrives as the sub-agent's next turn.
   <WT>/.agents/skills/<name>/SKILL.md.
 - Run openspec from your side's folder (<WT>/<side>), never from <WT>: your change lives in
   <WT>/<side>/openspec/changes/<story change>/. Never touch <WT>/openspec/ (the Epic's change) nor the
-  other side's folder.
+  other side's folder (the front story's merge of the back branch excepted).
 - Never change the contract <WT>/api/openapi.yaml. If it does not hold, answer CONTRACT_CHANGE.
 - Never post, edit or delete a Jira comment; never move an issue to Done (the CI does at deploy).
 - Never ask the user: you have none. Use the status protocol.
@@ -62,10 +61,9 @@ Sequence:
    `openspec validate <story change> --strict` passes.
 4. openspec-jira-sync Checkpoint 1b: the spec block in the story description.
 5. openspec-acceptance-tests, propose phase, with backend-acceptance-glue (Cucumber Tests).
-6. Commit the change folder (`<KEY>: propose <story change>`) and answer PROPOSED with: the change path,
-   the scenario titles and their Xray keys. Stop there: openspec-propose ends with the plan.
-
-When the reply is "Apply" (that is the explicit apply request openspec-propose waits for):
+6. Commit the change folder (`<KEY>: propose <story change>`), then go straight on: do not stop
+   between the plan and the code. The Epic's approval covers both; this prompt is the explicit apply request
+   that openspec-propose waits for.
 7. openspec-apply-change: every task, as AGENTS.md and backend/openspec/config.yaml say; the acceptance
    tests per openspec-acceptance-tests (apply phase) and backend-acceptance-glue.
 8. `cd <WT>/backend && ./mvnw -B verify` until green; fix the code, not the tests.
@@ -84,6 +82,7 @@ end of this Epic is built in parallel on another branch: your tests stub its end
 
 Inputs:
 - Story key: <KEY>   Epic: <EPIC>   Story change name: <story change>
+- Back story branch (built in parallel, only merged at step 8): <BACK_BRANCH>
 - Story description (approved, verbatim): <text>
 - Contract: <WT>/api/openapi.yaml, the endpoints this page consumes: <list>
 - Epic design (read it): <WT>/openspec/changes/<name>/design.md
@@ -100,14 +99,16 @@ Sequence:
    tests, the checks. `openspec validate <story change> --strict` passes.
 4. openspec-jira-sync Checkpoint 1b: the spec block in the story description.
 5. openspec-acceptance-tests, propose phase, with frontend-acceptance-glue (Generic Tests).
-6. Commit the change folder (`<KEY>: propose <story change>`) and answer PROPOSED with: the change path,
-   the scenario titles and their Xray keys. Stop there: openspec-propose ends with the plan.
-
-When the reply is "Apply" (that is the explicit apply request openspec-propose waits for):
+6. Commit the change folder (`<KEY>: propose <story change>`), then go straight on: do not stop
+   between the plan and the code. The Epic's approval covers both; this prompt is the explicit apply request
+   that openspec-propose waits for.
 7. openspec-apply-change: every task, as AGENTS.md and frontend/openspec/config.yaml say; the acceptance
    tests per openspec-acceptance-tests (apply phase) and frontend-acceptance-glue (stubs from the
    contract's examples, test_key annotation).
-8. Checks, until green (fix the code, not the tests): `npx ng test --watch=false`, `npx ng build`, then
+8. Take the finished back story in, so that the CI tests exactly what will be on main: `gh pr view <BACK_BRANCH>
+   --json state`. Open or merged → `git fetch origin && git merge --no-edit origin/<BACK_BRANCH>`; conflict → `git merge
+   --abort` and go on without it. No pull request yet → go on without it, never wait: main then runs the tests again.
+   Checks, until green (fix the code, not the tests): `npx ng test --watch=false`, `npx ng build`, then
    Playwright against the full app on port 8081 as frontend-acceptance-glue § Running says.
 9. openspec-jira-sync Checkpoint 2: commit, push, pull request into main titled "<KEY>: <subject>".
 10. Answer DONE with the report.

@@ -38,19 +38,23 @@ code exists.
 2. **Reuse before creating** (re-runs and rehearsals): `jira_search` with
    `issuetype = Test AND issue in linkedIssues(<STORY>, "is tested by")`. A Test whose summary equals the
    scenario title is that scenario's Test: keep its key, create nothing.
-3. Otherwise create it with the helper (Xray Cloud sets the Test type and Gherkin only through its own
-   API, not through Jira fields), from the repository root:
+3. Otherwise create the missing ones with the helper (Xray Cloud sets the Test type and Gherkin only through its
+   own API, not through Jira fields), from the repository root, **all in one Bash call, in parallel**, one output
+   file per scenario so that each key stays with its title:
    ```bash
-   python3 scripts/xray_create_test.py --type <Cucumber|Generic> --summary "<scenario title>" \
-     --definition "<definition from the glue skill>"
+   out=$(mktemp -d)
+   python3 scripts/xray_create_test.py --type <Cucumber|Generic> --summary "<title 1>" --definition "<definition 1>" > $out/1 2> $out/1.err &
+   python3 scripts/xray_create_test.py --type <Cucumber|Generic> --summary "<title 2>" --definition "<definition 2>" > $out/2 2> $out/2.err &
+   wait; tail -n +1 $out/*
    ```
-   It prints the new key only. Exit code ≠ 0 → stop creating Tests, keep the ones made, report the error.
-4. Link it to the story: `jira_create_issue_link` with `link_type: "Test"`,
-   `inward_issue_key: <TEST>`, `outward_issue_key: <STORY>`. Then **read the Test back**
-   (`jira_get_issue`, field `issuelinks`): its `Test` link must have `outward_issue` = the story (it reads
-   "<TEST> tests <STORY>"; on the story: "is tested by <TEST>"). Reversed → `jira_remove_issue_link` on
-   that link id and create it again with the two keys swapped, then read back once more. A wrong direction
-   leaves Xray's coverage panel empty without any error.
+   Each file holds the new key only. Empty file → that Test failed: keep the others, report the error of its
+   `.err`, and look for the Test by its summary (`jira_search`) before trying again.
+4. Link them to the story with the Jira MCP, **all the calls in the same message**: `jira_create_issue_link` with
+   `link_type: "Test"`, `inward_issue_key: <TEST>`, `outward_issue_key: <STORY>`. Then **read them back with one
+   search**: `jira_search` with `key in (<TEST>, <TEST>…)`, fields `summary,issuelinks`, `limit` 50. Each Test's
+   `Test` link must have `outward_issue` = the story (it reads "<TEST> tests <STORY>"; on the story: "is tested by
+   <TEST>"). Reversed → `jira_remove_issue_link` on that link id and create it again with the two keys swapped,
+   then read back once more. A wrong direction leaves Xray's coverage panel empty without any error.
 5. Record the mapping in `<root>/changes/<change>/jira-tests.md`:
    ```markdown
    # Xray Tests of <change> (story APP-nn)
