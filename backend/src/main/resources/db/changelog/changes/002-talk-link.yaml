@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-talk-link
+      author: demo
+      changes:
+        - createTable:
+            tableName: talk_link
+            columns:
+              - column: { name: display_order, type: int, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: label, type: varchar(100), constraints: { nullable: false } }
+              - column: { name: url, type: varchar(500), constraints: { nullable: false } }
+  - changeSet:
+      id: 004-seed-talk-link
+      author: demo
+      changes:
+        - insert:
+            tableName: talk_link
+            columns:
+              - column: { name: display_order, valueNumeric: 1 }
+              - column: { name: label, value: "OpenSpec documentation" }
+              - column: { name: url, value: "https://github.com/Fission-AI/OpenSpec" }
+        - insert:
+            tableName: talk_link
+            columns:
+              - column: { name: display_order, valueNumeric: 2 }
+              - column: { name: label, value: "The demo repository" }
+              - column: { name: url, value: "https://github.com/vballada/parisjug-demo" }
+        - insert:
+            tableName: talk_link
+            columns:
+              - column: { name: display_order, valueNumeric: 3 }
+              - column: { name: label, value: "The slides" }
+              - column: { name: url, value: "https://vballada.github.io/parisjug-slides/" }
