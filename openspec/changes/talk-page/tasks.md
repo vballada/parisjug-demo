@@ -2,13 +2,13 @@
 
 - [x] 1.1 Contract written in api/openapi.yaml
 - [x] 1.2 Epic pull request opened
-- [ ] 1.3 Epic approved
+- [x] 1.3 Epic approved (auto-approved, demo mode)
 
 ## 2. Jira
 
-- [ ] 2.1 [Back] story created
-- [ ] 2.2 [Front] story created
-- [ ] 2.3 Story keys recorded in proposal.md
+- [x] 2.1 [Back] story created
+- [x] 2.2 [Front] story created
+- [x] 2.3 Story keys recorded in proposal.md
 - [ ] 2.4 Epic description block written
 
 ## 3. Stories

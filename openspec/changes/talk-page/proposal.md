@@ -14,8 +14,8 @@ The Paris JUG audience needs one page with the useful links of the talk, readabl
 
 | Side  | Jira summary          | Story change     | Key       |
 | ----- | --------------------- | ---------------- | --------- |
-| Back  | [Back] Talk links API | `talk-links-api` | to create |
-| Front | [Front] Talk page     | `talk-page-ui`   | to create |
+| Back  | [Back] Talk links API | `talk-links-api` | APP-269   |
+| Front | [Front] Talk page     | `talk-page-ui`   | APP-270   |
 
 ### [Back] Talk links API
 
