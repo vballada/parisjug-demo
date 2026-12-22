@@ -1,7 +1,7 @@
 ---
 name: ship-epic
-description: 'Deliver a whole Jira Epic of project APP in this repo, contract first: one [Back] story (backend/) and one [Front] story (frontend/). Use when the user says "ship epic APP-nn" (or gives an Epic key or URL to implement), or "archive epic APP-nn". Reads the Epic, moves it to En cours, writes the Epic OpenSpec change (openspec/) and the contract (api/openapi.yaml), opens the Epic pull request and stops once for its approval, then creates the two stories in Jira and runs the back and front stories as two parallel sub-agents, each in its own git worktree, up to their pull requests. Never comments on Jira, never moves anything to Done (the CI does at deploy).'
-argument-hint: "<APP-nn | Jira Epic URL> | archive <APP-nn>"
+description: 'Deliver a whole Jira Epic of project APP in this repo, contract first: one [Back] story (backend/) and one [Front] story (frontend/). Use when the user says "ship epic APP-nn" (or gives an Epic key or URL to implement), or "archive epic APP-nn". Reads the Epic, moves it to En cours, writes the Epic OpenSpec change (openspec/) and the contract (api/openapi.yaml), opens the Epic pull request and stops once for its approval (or, with "ship epic APP-nn auto", the demo mode, shows the approval report and goes on without asking), then creates the two stories in Jira and runs the back and front stories as two parallel sub-agents, each in its own git worktree, up to their pull requests. Never comments on Jira, never moves anything to Done (the CI does at deploy).'
+argument-hint: "<APP-nn | Jira Epic URL> [auto] | archive <APP-nn>"
 ---
 
 # Ship an Epic (orchestrator)
@@ -38,6 +38,8 @@ key, `<name>` the Epic change name and `EPIC_BRANCH` = `EPIC-<name>` (e.g. `APP-
 ## Modes
 
 - `ship epic <EPIC>` (or a key or URL alone) → **ship**, from Phase 0.
+- `ship epic <EPIC> auto` → **ship** with **auto-approval** (the demo mode on stage): the same run, but
+  Phase 4 shows its report and approves without asking. Only this word turns it on, also on resume.
 - A branch `<EPIC>-*` already exists (`git fetch origin`, then `git branch -a --list "*<EPIC>-*"`) →
   **resume**: check it out (`--track` the remote one if only the remote exists), find the change
   (`grep -l "^Jira: <EPIC>" openspec/changes/*/proposal.md`), read its `tasks.md` and continue at the first
@@ -153,6 +155,11 @@ Note what already exists, the conventions to follow (one example path each), and
 **approve**, **amend** or **abort**. Nothing is written in Jira, Xray or the code before approval
 (except the Phase 1 transition). Approve → tick 1.3, commit, push.
 
+**Auto-approval** (`auto`): show the same report, then the line "Auto-approved (demo mode): creating the
+stories." instead of the question; no amend loop. Tick 1.3 as `- [x] 1.3 Epic approved (auto-approved,
+demo mode)`, commit, push, go on. Any `DEGRADED:` line so far still shows in the report but does not stop
+the run. A `CONTRACT_CHANGE` from a story is **not** auto-approved: it still asks (Phase 6).
+
 ## Phase 5 — Jira: the two stories
 
 1. For each side: a child of the Epic with exactly the planned summary (Phase 1) → reuse it. Otherwise
@@ -252,5 +259,5 @@ These bind you and the sub-agents (repeated in their prompts).
 - Never discard, stash or overwrite uncommitted work you did not make.
 - Never `--force`, `--no-verify`, `git reset --hard`, push to `main`, or create a tag or release; never
   print a token or the content of `.env` / `.mcp.json`.
-- Ask the user only at the approval and for a `CONTRACT_CHANGE`; otherwise decide, write the decision in
+- Ask the user only at the approval (not in `auto` mode) and for a `CONTRACT_CHANGE`; otherwise decide, write the decision in
   the Epic change, and keep going.
