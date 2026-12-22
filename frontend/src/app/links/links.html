@@ -1,0 +1,56 @@
+<h1 data-testid="talk-page-title">Links of the talk</h1>
+
+@if (links(); as list) {
+  <ul class="links">
+    @for (link of list; track link.position) {
+      <li class="card" data-testid="talk-link">
+        <app-qr-code [text]="link.url" />
+        <h2 data-testid="talk-link-label">{{ link.label }}</h2>
+        <a [href]="link.url" target="_blank" rel="noopener" data-testid="talk-link-url">{{ link.url }}</a>
+      </li>
+    } @empty {
+      <li class="notice">There is no link yet.</li>
+    }
+  </ul>
+} @else if (links() === null) {
+  <p class="notice" role="alert" data-testid="links-error">The links cannot be loaded.</p>
+}
+
+<div class="proof">
+  @if (photo(); as picture) {
+    <figure>
+      <img [src]="picture.src" alt="The room during the talk" (error)="photoBroken.set(true)" data-testid="talk-photo" />
+      @if (picture.takenAt; as takenAt) {
+        <figcaption>Taken live at {{ takenAt | date: 'HH:mm' }}</figcaption>
+      }
+    </figure>
+  }
+
+  @if (receipt(); as run) {
+    <section class="receipt" aria-labelledby="receipt-title" data-testid="receipt">
+      <h2 id="receipt-title">Run receipt</h2>
+      <p class="duration">
+        <strong data-testid="receipt-duration">{{ duration() ?? 'not available' }}</strong>
+        <span>from start to live</span>
+      </p>
+      <dl>
+        <div><dt>Epic</dt><dd data-testid="receipt-epic">{{ run.epic ?? 'not available' }}</dd></div>
+        <div><dt>Started</dt><dd data-testid="receipt-started">{{ (startedAt() | date: 'd MMM y, HH:mm:ss') ?? 'not available' }}</dd></div>
+        <div><dt>Live</dt><dd data-testid="receipt-live">{{ (liveSince() | date: 'd MMM y, HH:mm:ss') ?? 'not available' }}</dd></div>
+        <div><dt>Commit</dt><dd data-testid="receipt-commit">{{ run.commit }}</dd></div>
+        <div><dt>Back tests passed</dt><dd data-testid="receipt-tests-back">
+          @if (run.tests.back; as t) { {{ t.passed }} / {{ t.total }} } @else { not available }
+        </dd></div>
+        <div><dt>Front tests passed</dt><dd data-testid="receipt-tests-front">
+          @if (run.tests.front; as t) { {{ t.passed }} / {{ t.total }} } @else { not available }
+        </dd></div>
+        <div><dt>OpenSpec tasks done</dt><dd data-testid="receipt-tasks">{{ run.tasks.done }} / {{ run.tasks.total }}</dd></div>
+      </dl>
+      @if (run.runUrl) {
+        <a [href]="run.runUrl" target="_blank" rel="noopener" data-testid="receipt-run">Open the CI run</a>
+      }
+    </section>
+  } @else if (receipt() === null) {
+    <p class="notice" data-testid="receipt-missing">The receipt is not available yet.</p>
+  }
+</div>

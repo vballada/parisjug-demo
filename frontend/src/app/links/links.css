@@ -1,0 +1,21 @@
+:host { display: block; max-width: 1320px; margin: 0 auto; }
+h1 { margin: 0 0 24px; font-size: 2rem; }
+h2 { margin: 0; font-size: 1.5rem; }
+a { overflow-wrap: anywhere; }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.card { box-sizing: border-box; max-width: 424px; padding: 8px 8px 24px; border-radius: 16px; background: #fff; color: #111; text-align: center; }
+.card h2, .card a { display: block; padding: 0 12px; }
+.card a { margin-top: 8px; color: #0b5c53; font-size: 1.05rem; }
+.notice { margin: 0; padding: 20px 24px; border-left: 4px solid #7dd3c8; background: #262626; font-size: 1.25rem; }
+.proof { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; align-items: start; margin-top: 32px; }
+figure { margin: 0; }
+img { display: block; width: 100%; max-height: 560px; object-fit: cover; border-radius: 16px; }
+figcaption { margin-top: 10px; color: #bbb; font-size: 1.1rem; }
+.receipt { box-sizing: border-box; padding: 28px; border-radius: 16px; background: #262626; font-size: 1.2rem; }
+.duration { margin: 16px 0 20px; }
+.duration strong { display: block; color: #7dd3c8; font-size: 3rem; line-height: 1.1; }
+dl { margin: 0 0 20px; }
+dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid #3a3a3a; }
+dt { color: #bbb; }
+dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.receipt a { color: #7dd3c8; }
