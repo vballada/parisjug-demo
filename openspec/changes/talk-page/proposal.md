@@ -16,8 +16,8 @@ Everything the Epic asks is covered. Nothing is left out.
 
 | Side  | Jira summary                                  | Story change     | Key       |
 | ----- | --------------------------------------------- | ---------------- | --------- |
-| Back  | `[Back] Serve the talk links`                 | `talk-links-api` | to create |
-| Front | `[Front] Talk page with links, photo, receipt` | `talk-page-ui`   | to create |
+| Back  | `[Back] Serve the talk links`                 | `talk-links-api` | APP-217   |
+| Front | `[Front] Talk page with links, photo, receipt` | `talk-page-ui`   | APP-218   |
 
 ### [Back] Serve the talk links
 
