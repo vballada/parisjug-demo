@@ -1,0 +1,49 @@
+<h1>Talk links</h1>
+
+@if (links(); as links) {
+  <ul class="links">
+    @for (link of links; track link.id) {
+      <li class="card" data-testid="talk-link">
+        <h2 data-testid="talk-link-label">{{ link.label }}</h2>
+        <img
+          class="qr-code"
+          data-testid="talk-link-qr-code"
+          [src]="link.qrCode"
+          [alt]="'QR code of ' + link.label"
+        />
+        <a data-testid="talk-link-url" [href]="link.url">{{ link.url }}</a>
+      </li>
+    }
+  </ul>
+} @else if (links() === null) {
+  <p class="error" role="alert" data-testid="talk-links-error">
+    The links cannot be loaded. Please try again later.
+  </p>
+} @else {
+  <p>Loading the links…</p>
+}
+
+<div class="proof">
+  @if (photoUrl() && !photoFailed()) {
+    <img
+      class="photo"
+      data-testid="talk-photo"
+      [src]="photoUrl()"
+      alt="Photo taken during the talk"
+      (error)="photoFailed.set(true)"
+    />
+  }
+  @if (receiptLines().length) {
+    <section class="card receipt" aria-labelledby="receipt-title" data-testid="receipt">
+      <h2 id="receipt-title">Shipped live</h2>
+      <dl>
+        @for (line of receiptLines(); track line.id) {
+          <div>
+            <dt>{{ line.label }}</dt>
+            <dd [attr.data-testid]="'receipt-' + line.id">{{ line.value }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+  }
+</div>

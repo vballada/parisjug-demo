@@ -13,11 +13,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the shell with the Home navigation', async () => {
+  it('renders the shell with its navigation', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.name')?.textContent).toContain('My App');
     expect(el.querySelector('nav')?.textContent).toContain('Home');
+    expect(el.querySelector('nav a[href="/links"]')?.textContent).toContain('Talk links');
   });
 });

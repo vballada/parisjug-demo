@@ -9,3 +9,6 @@
 .sidebar a.active .icon { background: #7dd3c8; color: #000; }
 main { flex: 1; background: #1c1c1c; color: #eee; }
 .content { padding: 32px; }
+@media (max-width: 600px) {
+  .content { padding: 16px; }
+}
