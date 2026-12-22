@@ -1,0 +1,94 @@
+<h1 data-testid="talk-title">Talk</h1>
+
+@let list = links();
+@if (list === 'failed') {
+  <p class="error" role="alert" data-testid="links-error">The links cannot be loaded.</p>
+} @else if (list) {
+  <ul class="links">
+    @for (link of list; track link.position) {
+      <li>
+        <a [href]="link.url" target="_blank" rel="noopener" data-testid="talk-link">
+          <span class="label" data-testid="talk-link-label">{{ link.label }}</span>
+          <app-qr-code [text]="link.url" />
+          <span class="url">{{ link.url }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+}
+
+<div class="proof">
+  @if (photoUrl(); as url) {
+    <img
+      class="photo"
+      [src]="url"
+      alt="Taken during the talk"
+      data-testid="photo"
+      (error)="photoFailed.set(true)"
+    />
+  }
+
+  @if (receipt(); as run) {
+    <section class="receipt" aria-labelledby="receipt-title" data-testid="receipt">
+      <h2 id="receipt-title">Run receipt</h2>
+      <dl>
+        @if (run.epic) {
+          <dt>Epic</dt>
+          <dd data-testid="receipt-epic">{{ run.epic }}</dd>
+        }
+        @if (stories().length) {
+          <dt>Stories</dt>
+          <dd data-testid="receipt-stories">{{ stories().join(', ') }}</dd>
+        }
+        @if (startedAt(); as date) {
+          <dt>Work started</dt>
+          <dd data-testid="receipt-started">{{ date }}</dd>
+        }
+        @if (liveSince(); as date) {
+          <dt>Live since</dt>
+          <dd data-testid="receipt-live">{{ date }}</dd>
+        }
+        @if (run.tests.back; as tests) {
+          <dt>Back tests</dt>
+          <dd data-testid="receipt-tests-back">{{ tests.passed }} / {{ tests.total }} passed</dd>
+        }
+        @if (run.tests.front; as tests) {
+          <dt>Front tests</dt>
+          <dd data-testid="receipt-tests-front">{{ tests.passed }} / {{ tests.total }} passed</dd>
+        }
+        @if (run.pullRequests.length) {
+          <dt>Pull requests</dt>
+          <dd class="list" data-testid="receipt-pull-requests">
+            @for (number of run.pullRequests; track number) {
+              @if (repository(); as repo) {
+                <a [href]="repo + '/pull/' + number" target="_blank" rel="noopener"
+                  >#{{ number }}</a
+                >
+              } @else {
+                <span>#{{ number }}</span>
+              }
+            }
+          </dd>
+        }
+        <dt>Commit</dt>
+        <dd data-testid="receipt-commit">
+          @if (repository(); as repo) {
+            <a [href]="repo + '/commit/' + run.commit" target="_blank" rel="noopener">{{
+              run.commit
+            }}</a>
+          } @else {
+            {{ run.commit }}
+          }
+        </dd>
+        @if (run.runUrl) {
+          <dt>CI run</dt>
+          <dd>
+            <a [href]="run.runUrl" target="_blank" rel="noopener" data-testid="receipt-run"
+              >Open the CI run</a
+            >
+          </dd>
+        }
+      </dl>
+    </section>
+  }
+</div>
