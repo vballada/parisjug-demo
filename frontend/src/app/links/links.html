@@ -1,0 +1,77 @@
+<h1>Links of the talk</h1>
+
+@if (links(); as links) {
+  <ul class="links">
+    @for (link of links; track link.position) {
+      <li>
+        <a [href]="link.url" target="_blank" rel="noopener" data-testid="talk-link">{{ link.label }}</a>
+        <img class="qr" [src]="link.qr" [alt]="'QR code of ' + link.url" data-testid="talk-link-qr" />
+      </li>
+    }
+  </ul>
+} @else if (links() === null) {
+  <p role="alert">The links cannot be loaded for now.</p>
+}
+
+@if (photo() || receipt()) {
+  <div class="proof">
+    @if (photo(); as src) {
+      <img
+        class="photo"
+        [src]="src"
+        alt="The Paris JUG audience during the talk"
+        data-testid="talk-photo"
+        (error)="photoFailed.set(true)"
+      />
+    }
+    @if (receipt(); as r) {
+      <section class="receipt" aria-labelledby="receipt-title" data-testid="receipt">
+        <h2 id="receipt-title">Run receipt</h2>
+        <dl>
+          @if (r.epic) {
+            <dt>Epic</dt>
+            <dd data-testid="receipt-epic">{{ r.epic }}</dd>
+          }
+          <dt>Jira keys</dt>
+          <dd data-testid="receipt-keys">{{ r.jiraKeys.join(', ') || 'none' }}</dd>
+          <dt>Started</dt>
+          <dd data-testid="receipt-started">
+            {{ (startedAt() | date: 'd MMM y, HH:mm:ss') ?? 'unknown' }}
+          </dd>
+          <dt>Live</dt>
+          <dd data-testid="receipt-live">
+            {{ (liveAt() | date: 'd MMM y, HH:mm:ss') ?? (starting() ? 'starting' : 'unknown') }}
+          </dd>
+          @if (duration(); as d) {
+            <dt>Duration</dt>
+            <dd class="duration" data-testid="receipt-duration">{{ d }}</dd>
+          }
+          @if (r.tests.back; as t) {
+            <dt>Back tests</dt>
+            <dd data-testid="receipt-tests-back">{{ t.passed }}/{{ t.total }} passed</dd>
+          }
+          @if (r.tests.front; as t) {
+            <dt>Front tests</dt>
+            <dd data-testid="receipt-tests-front">{{ t.passed }}/{{ t.total }} passed</dd>
+          }
+          <dt>Tasks</dt>
+          <dd data-testid="receipt-tasks">{{ r.tasks.done }}/{{ r.tasks.total }} done</dd>
+          @if (r.diff; as d) {
+            <dt>Lines changed</dt>
+            <dd data-testid="receipt-diff">
+              +{{ d.insertions }} −{{ d.deletions }} in {{ d.files }} files
+            </dd>
+          }
+          <dt>Commit</dt>
+          <dd data-testid="receipt-commit">{{ r.commit }}</dd>
+          @if (r.runUrl) {
+            <dt>CI run</dt>
+            <dd>
+              <a [href]="r.runUrl" target="_blank" rel="noopener" data-testid="receipt-run">Open the run</a>
+            </dd>
+          }
+        </dl>
+      </section>
+    }
+  </div>
+}
