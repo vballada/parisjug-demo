@@ -35,4 +35,4 @@ request (`APP-60-record-delivery`, `openspec/` only, not deployed).
 
 ## 4. Close
 
-- [ ] 4.1 Story changes and this change archived (after the front pull request is merged)
+- [x] 4.1 Story changes and this change archived (after the front pull request is merged)
