@@ -9,12 +9,14 @@
 - [x] 2.1 [Back] story created
 - [x] 2.2 [Front] story created
 - [x] 2.3 Story keys recorded in proposal.md
-- [ ] 2.4 Epic description block written
+- [x] 2.4 Epic description block written
 
 ## 3. Stories
 
 - [ ] 3.1 Back story: pull request opened
+  - Sub-agent: a772462d10df37ac0
 - [ ] 3.2 Front story: pull request opened
+  - Sub-agent: adbefa5fa722ba057
 
 ## 4. Close
 
