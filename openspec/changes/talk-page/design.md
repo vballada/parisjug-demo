@@ -9,13 +9,13 @@ dot, such as a missing `/run/receipt.json`, answer 404 (`WebConfig`).
 
 - Answers 200 with an array of `TalkLink` (`id` uuid, `title`, `url`, all required), in display order.
 - Public: reads need no token. No write operation: the links are fixed for the talk.
-- The display order is the array order; the position column is not exposed.
+- The display order is the array order; the order column is not exposed.
 - No QR code in the API: it is display, computed by the front end from `url`.
 
 ### Data (back story)
 
 - New changeset file `002-talk-link.yaml`, included in the master: table `talk_link` (`id` uuid, `title`
-  varchar(100), `url` varchar(500), `position` int, unique) and the three links. H2 is recreated at each
+  varchar(100), `url` varchar(500), `display_order` int, unique; `position` is an SQL keyword) and the three links. H2 is recreated at each
   start, so the links must come from a changeset. Changeset ids start at 003 (001 and 002 are used).
 
 ### Page (front story)
