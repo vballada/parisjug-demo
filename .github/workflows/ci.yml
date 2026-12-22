@@ -124,15 +124,32 @@ jobs:
         name: Files outside openspec/ (any level), api/ and docs
         run: |
           # The Epic's pull request (OpenSpec change + contract) changes nothing that runs: no deploy for it.
-          changed=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} 2>/dev/null || echo "unknown")
-          echo "$changed"
-          app=$(echo "$changed" | grep -vE '(^|/)openspec/|^(api/|\.claude/|\.agents/)|\.md$' | grep -q . && echo true || echo false)
-          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+          echo "app=$(bash scripts/app_changed.sh ${{ github.event.before }} ${{ github.sha }})" | tee -a "$GITHUB_OUTPUT"
+
+  superseded:
+    name: Newer app version on main?
+    # Outside the deploy's concurrency group: a job that joins the group already cancels the deploy in progress,
+    # so an older run whose tests end last would cancel the newer deploy. Runs right before the deploy.
+    needs: [backend, frontend, e2e, changes]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      newer: ${{ steps.check.outputs.newer }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: check
+        name: App files merged after this commit
+        run: |
+          # A newer merge that is not deployed itself (openspec/, api/, docs) does not count.
+          git fetch --quiet origin main
+          echo "newer=$(bash scripts/app_changed.sh ${{ github.sha }} origin/main)" | tee -a "$GITHUB_OUTPUT"
 
   deploy:
     name: Deploy to production
-    needs: [backend, frontend, e2e, changes]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
+    needs: superseded
+    # An older version never deploys over a newer one: the newer run ships both.
+    if: needs.superseded.outputs.newer == 'false'
     runs-on: ubuntu-latest
     # A newer merge cancels a deploy still in progress and ships both: the Jira range starts at the live commit.
     concurrency: { group: deploy-production, cancel-in-progress: true }
