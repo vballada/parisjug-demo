@@ -63,6 +63,28 @@ paths:
         "204": { description: Deleted }
         "403": { description: Not an admin }
         "404": { description: Unknown message }
+  /v1/talk-links:
+    get:
+      summary: List the useful links of the talk
+      operationId: listTalkLinks
+      responses:
+        "200":
+          description: The links, in display order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TalkLink" }
+              example:
+                - id: 1b6f0c1e-3a52-4d7e-9c41-5f0a8e2d7b01
+                  title: OpenSpec documentation
+                  url: https://github.com/Fission-AI/OpenSpec
+                - id: 1b6f0c1e-3a52-4d7e-9c41-5f0a8e2d7b02
+                  title: The demo repository
+                  url: https://github.com/vballada/parisjug-demo
+                - id: 1b6f0c1e-3a52-4d7e-9c41-5f0a8e2d7b03
+                  title: The slides
+                  url: https://vballada.github.io/parisjug-slides/
 components:
   securitySchemes:
     adminToken:
@@ -89,3 +111,14 @@ components:
         severity: { $ref: "#/components/schemas/Severity" }
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
+    TalkLink:
+      type: object
+      required: [id, title, url]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, maxLength: 100 }
+        url: { type: string, format: uri, maxLength: 500 }
+      example:
+        id: 1b6f0c1e-3a52-4d7e-9c41-5f0a8e2d7b01
+        title: OpenSpec documentation
+        url: https://github.com/Fission-AI/OpenSpec
