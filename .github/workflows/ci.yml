@@ -171,6 +171,7 @@ jobs:
           echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
       - name: Build and push the image
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -183,9 +184,9 @@ jobs:
           tags: |
             ${{ steps.image.outputs.name }}:latest
             ${{ steps.image.outputs.name }}:${{ steps.image.outputs.short }}
-          # Layer cache (npm ci, Maven dependencies) kept between runs; mode=max caches the build stages too.
+          # Reads the layer cache (npm ci, Maven dependencies); it is written by the last step, after Jira,
+          # because exporting it takes minutes and would delay the Render deploy.
           cache-from: type=gha
-          cache-to: type=gha,mode=max
       - name: Deploy on Render
         if: env.HAS_RENDER == 'true'
         run: curl -sf -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"; echo
@@ -201,3 +202,19 @@ jobs:
       - name: Tell Jira
         if: env.HAS_JIRA == 'true' && env.DEMO_EPIC_KEY != '' && env.HAS_RENDER == 'true'
         run: python3 scripts/jira_deployed.py --commit ${GITHUB_SHA::7} --range ${{ steps.live.outputs.range }}
+      - name: Save the Docker layer cache for the next deploy
+        # Same build again: every layer is already in the builder, so this only uploads the cache.
+        # mode=max keeps the layers of the front and back build stages too.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          provenance: false
+          build-args: GIT_COMMIT=${{ steps.image.outputs.short }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.short }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
