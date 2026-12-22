@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<cucumber.version>8.1.0</cucumber.version>
+		<zxing.version>3.6.0</zxing.version>
 		<!-- Real build time in /actuator/info (the parent pins 1980 for reproducible builds) -->
 		<maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
 		<project.build.outputTimestamp>${maven.build.timestamp}</project.build.outputTimestamp>
@@ -64,6 +65,12 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<!-- QR codes of the talk links: encoder only, the SVG is written by QrCodeSvg -->
+		<dependency>
+			<groupId>com.google.zxing</groupId>
+			<artifactId>core</artifactId>
+			<version>${zxing.version}</version>
 		</dependency>
 
 		<dependency>
