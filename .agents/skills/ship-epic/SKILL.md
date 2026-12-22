@@ -1,6 +1,6 @@
 ---
 name: ship-epic
-description: 'Deliver a whole Jira Epic of project APP in this repo, contract first: one [Back] story (backend/) and one [Front] story (frontend/). Use when the user says "ship epic APP-nn" (or gives an Epic key or URL to implement), or "archive epic APP-nn". Reads the Epic, moves it to En cours, writes the Epic OpenSpec change (openspec/) and the contract (api/openapi.yaml), opens the Epic pull request and stops once for its approval (or, with "ship epic APP-nn auto", the demo mode, shows the approval report and goes on without asking), then creates the two stories in Jira and runs the back and front stories as two parallel sub-agents, each in its own git worktree, up to their pull requests. Never comments on Jira, never moves anything to Done (the CI does at deploy).'
+description: 'Deliver a whole Jira Epic of project APP in this repo, contract first: one [Back] story (backend/) and one [Front] story (frontend/). Use when the user says "ship epic APP-nn" (or gives an Epic key or URL to implement), or "archive epic APP-nn". Reads the Epic, moves it to En cours, writes the Epic OpenSpec change (openspec/) and the contract (api/openapi.yaml), opens the Epic pull request and stops once for its approval (or, with "ship epic APP-nn auto", the demo mode, shows the approval report and goes on without asking), then creates the two stories in Jira and runs the back and front stories as two parallel sub-agents, each in its own git worktree, up to their pull requests. With "auto" it then merges the three pull requests once their checks are green (Epic → back → front) and follows the deploy. Never comments on Jira, never moves anything to Done (the CI does at deploy).'
 argument-hint: "<APP-nn | Jira Epic URL> [auto] | archive <APP-nn>"
 ---
 
@@ -39,7 +39,8 @@ key, `<name>` the Epic change name and `EPIC_BRANCH` = `EPIC-<name>` (e.g. `APP-
 
 - `ship epic <EPIC>` (or a key or URL alone) → **ship**, from Phase 0.
 - `ship epic <EPIC> auto` → **ship** with **auto-approval** (the demo mode on stage): the same run, but
-  Phase 4 shows its report and approves without asking. Only this word turns it on, also on resume.
+  Phase 4 shows its report and approves without asking, and Phase 8 merges the three pull requests once
+  their checks are green, then follows the deploy. Only this word turns it on, also on resume.
 - A branch `<EPIC>-*` already exists (`git fetch origin`, then `git branch -a --list "*<EPIC>-*"`) →
   **resume**: check it out (`--track` the remote one if only the remote exists), find the change
   (`grep -l "^Jira: <EPIC>" openspec/changes/*/proposal.md`), read its `tasks.md` and continue at the first
@@ -219,10 +220,38 @@ the run. A `CONTRACT_CHANGE` from a story is **not** auto-approved: it still ask
    - Epic key and status (`En cours`, by design: the CI moves it to Done with its last story);
    - the three pull requests and the **merge order: Epic → back → front**;
    - per story: key, pull request, Xray Test per scenario, checks run and their results, checks not run;
-   - each deploy: merging back deploys and moves the back story to Done; merging front moves the front
-     story and the Epic to Done;
+   - the deploy: back and front merged back to back give one deploy (a newer merge cancels the deploy in
+     progress), which moves both stories and the Epic to Done;
    - every contract amendment and the whole `DEGRADED:` list with what to do;
-   - "Once the front pull request is merged: `archive epic <EPIC>`."
+   - without `auto`: "Once the front pull request is merged: `archive epic <EPIC>`." With `auto`: go on
+     with Phase 8.
+
+## Phase 8 — Merge and follow the deploy (`auto` only)
+
+Without `auto`, the run ends at Phase 7: the user merges. With `auto`, the run merges by itself, but
+only green pull requests, in order, and nothing after a failure.
+
+1. For each pull request, Epic, back, front: take its head commit
+   (`gh pr view <n> --json headRefOid,state,mergeable`), find the CI run of that commit
+   (`gh run list --commit <sha> --json databaseId,status,conclusion`; none yet → wait 10 s and look
+   again, up to 2 min) and wait for it: `gh run watch <id> --exit-status`. Watch the three runs in
+   parallel (one background command each, or one after the other: they run at the same time anyway).
+2. All three green and `mergeable` → merge in this order, one right after the other, with merge commits
+   (the merge messages carry the branch names, which `jira_deployed.py` reads):
+   `gh pr merge <epic> --merge`, then `gh pr merge <back> --merge`, then `gh pr merge <front> --merge`.
+   Check each merge (`gh pr view <n> --json state` is `MERGED`) before the next one. Already `MERGED`
+   (resume) → skip it.
+3. A run failed, a pull request is not mergeable, or a merge failed → merge nothing more, stop, and
+   report which one and why, with its run URL. Pull requests already merged stay merged; the user merges
+   the rest by hand once fixed, in the same order.
+4. Follow the deploy, read-only: the CI run of the front merge commit on `main`
+   (`gh run list --branch main --commit <sha>`), `gh run watch <id> --exit-status`. Then check
+   `$APP_URL/actuator/info` (`deploy.commit` = the front merge commit, short) and read the three Jira
+   issues (`jira_get_issue`): the stories and the Epic should be in a `done` category. Never move them
+   yourself: an issue not done is a `DEGRADED:` line ("Jira not moved by the deploy: <keys>; check the
+   Tell Jira step of <run URL>").
+5. Report: merge times, deploy run URL, time from the first merge to live, the Jira statuses, and
+   "After the talk: `archive epic <EPIC>`."
 
 ---
 
@@ -259,5 +288,6 @@ These bind you and the sub-agents (repeated in their prompts).
 - Never discard, stash or overwrite uncommitted work you did not make.
 - Never `--force`, `--no-verify`, `git reset --hard`, push to `main`, or create a tag or release; never
   print a token or the content of `.env` / `.mcp.json`.
+- Merge a pull request only in Phase 8 (`auto`), only with its checks green, Epic → back → front.
 - Ask the user only at the approval (not in `auto` mode) and for a `CONTRACT_CHANGE`; otherwise decide, write the decision in
   the Epic change, and keep going.
