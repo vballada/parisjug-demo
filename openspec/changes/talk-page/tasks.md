@@ -1,0 +1,21 @@
+## 1. Contract
+
+- [x] 1.1 Contract written in api/openapi.yaml
+- [ ] 1.2 Epic pull request opened
+- [ ] 1.3 Epic approved
+
+## 2. Jira
+
+- [ ] 2.1 [Back] story created
+- [ ] 2.2 [Front] story created
+- [ ] 2.3 Story keys recorded in proposal.md
+- [ ] 2.4 Epic description block written
+
+## 3. Stories
+
+- [ ] 3.1 Back story: pull request opened
+- [ ] 3.2 Front story: pull request opened
+
+## 4. Close
+
+- [ ] 4.1 Story changes and this change archived (after the front pull request is merged)
