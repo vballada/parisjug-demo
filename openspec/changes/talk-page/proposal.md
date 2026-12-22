@@ -18,8 +18,8 @@ and to see the proof that the page was really built and deployed in front of the
 
 | Side  | Jira summary          | Story change     | Key       |
 | ----- | --------------------- | ---------------- | --------- |
-| Back  | [Back] Talk links API | `talk-links-api` | to create |
-| Front | [Front] Talk page     | `talk-page-ui`   | to create |
+| Back  | [Back] Talk links API | `talk-links-api` | APP-131   |
+| Front | [Front] Talk page     | `talk-page-ui`   | APP-132   |
 
 ### [Back] Talk links API
 
