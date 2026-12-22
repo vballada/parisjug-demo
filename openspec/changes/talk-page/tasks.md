@@ -13,7 +13,10 @@
 
 ## 3. Stories
 
-- [ ] 3.1 Back story: pull request opened
+- [x] 3.1 Back story: pull request opened
+  - APP-131, branch `APP-131-talk-links-api`, https://github.com/vballada/parisjug-demo/pull/18
+  - Xray Tests: APP-133, APP-136
+  - Run: `./mvnw -B verify` green (5 Cucumber scenarios, 2 new). Not run: scan with a real phone
 - [ ] 3.2 Front story: pull request opened
 
 ## 4. Close
