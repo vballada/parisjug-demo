@@ -36,8 +36,8 @@ a:hover { text-decoration-thickness: 2px; }
 
 .icon { width: 24px; height: 24px; flex: none; }
 
-/* The top of a page: <header class="page-head"><h1>…</h1><p>…</p></header> */
-.page-head { position: relative; margin-bottom: 24px; padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 56px); overflow: hidden; border-radius: 28px; background: linear-gradient(#0f0c33, #1d1a5c 60%, #3a419f); color: #fff; }
+/* The top of a page, with the Paris JUG bird: <header class="page-head"><h1>…</h1><p>…</p></header> */
+.page-head { position: relative; margin-bottom: 24px; padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 56px); padding-right: 136px; overflow: hidden; border-radius: 28px; background: url('/parisjug-bird.webp') right 12px bottom -34px / 112px no-repeat, radial-gradient(circle at right 66px bottom 34px, #ffbe55 0 62px, rgb(255 177 61 / .4) 63px, transparent 150px), linear-gradient(#0f0c33, #1d1a5c 60%, #3a419f); color: #fff; }
 .page-head h1 { margin: 0; font-size: clamp(2.4rem, 4.6vw, 4.2rem); font-weight: 800; line-height: 1; }
 .page-head p { max-width: 46ch; margin: 14px 0 0; color: #d9d8f5; font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
 @media (min-width: 801px) {

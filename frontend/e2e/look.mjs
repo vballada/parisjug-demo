@@ -42,6 +42,10 @@ await Promise.all(
     for (const [url, answer] of Object.entries(answers))
       await page.route((u) => u.pathname === url, (route) => route.fulfill(answer));
     await page.goto(base + path, { waitUntil: 'networkidle' });
+    if (!(await page.locator('.page-head').isVisible())) {
+      console.log(`${name}: no .page-head, so no Paris JUG bird: see DESIGN.md`);
+      process.exitCode = 1;
+    }
     const file = `test-results/look-${name}.png`;
     await page.screenshot({ path: file, fullPage: true });
     console.log(`${process.cwd()}/${file}`);

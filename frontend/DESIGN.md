@@ -5,7 +5,7 @@ a colour, a font or a shadow in a component: `var(--…)` tokens only. No UI lib
 
 | Class | For |
 | --- | --- |
-| `.page-head` | the top of the page: `h1` and one sentence |
+| `.page-head` | the top of **every** page: `h1` and one sentence; it brings the Paris JUG bird |
 | `.cards` > `.card` | a list of items |
 | `.qr` | a QR code image, white and large enough for the back of the room |
 | `.split` | two blocks side by side (a photo and a result); one alone fills the row |
@@ -52,5 +52,5 @@ With the app running, take the page as projected and as on a phone, with a sampl
 node e2e/look.mjs /my-page '/v1/my-things=[{"label":"…"}]'   # E2E_BASE_URL, default http://localhost:8080
 ```
 
-Open the two images it prints. Fix once what is broken: text cut or overlapping, an empty gap, a block
+It fails when the page has no `.page-head`, so no bird. Open the two images it prints. Fix once what is broken: text cut or overlapping, an empty gap, a block
 without style, a QR code too small. Then move on.
