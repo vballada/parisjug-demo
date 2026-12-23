@@ -19,12 +19,20 @@
 
 .tower { position: absolute; right: calc(min(44%, 580px) - 44px); bottom: 44px; z-index: -2; height: var(--tower, min(400px, 80%)); aspect-ratio: 200 / 460; overflow: visible; }
 .lattice { fill: none; stroke: #5b2c12; stroke-opacity: .55; stroke-width: 1.6; }
+/* Off until the reveal: the tower only sparkles when a new page goes live. */
+.beam, .halo, .sparkles { display: var(--sparkling, none); }
+.halo { animation: flicker .45s infinite alternate; }
 .beam { transform-origin: 100px 34px; animation: sweep 14s ease-in-out infinite alternate; }
-.sparkles circle { fill: #fff; transform-box: fill-box; transform-origin: center; scale: var(--spark, 1); animation: sparkle var(--twinkle, 1.7s) infinite; }
-.sparkles .s1 { animation-delay: -.35s; }
-.sparkles .s2 { animation-delay: -.7s; }
-.sparkles .s3 { animation-delay: -1.05s; }
-.sparkles .s4 { animation-delay: -1.4s; }
+.sparkles use { fill: #fff; animation: sparkle 1s infinite backwards; }
+.sparkles .s1 { animation-delay: 0.1s; }
+.sparkles .s2 { animation-delay: 0.2s; }
+.sparkles .s3 { animation-delay: 0.3s; }
+.sparkles .s4 { animation-delay: 0.4s; }
+.sparkles .s5 { animation-delay: 0.5s; }
+.sparkles .s6 { animation-delay: 0.6s; }
+.sparkles .s7 { animation-delay: 0.7s; }
+.sparkles .s8 { animation-delay: 0.8s; }
+.sparkles .s9 { animation-delay: 0.9s; }
 
 .text { width: 54%; padding: 48px 0 88px clamp(24px, 4vw, 64px); }
 
@@ -40,7 +48,8 @@
 @keyframes light { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(90px) scale(.9); } }
 @keyframes land { from { opacity: 0; transform: translateY(-70px) rotate(5deg); } }
-@keyframes sparkle { 0%, 30%, 100% { opacity: 0; } 12% { opacity: 1; } }
+@keyframes sparkle { 0%, 45%, 100% { opacity: 0; transform: scale(.2); } 15% { opacity: 1; transform: scale(1); } }
+@keyframes flicker { from { opacity: .6; } }
 @keyframes sweep { from { transform: rotate(24deg); } to { transform: rotate(74deg); } }
 
 @media (max-width: 1150px) {

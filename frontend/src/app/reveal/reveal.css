@@ -1,3 +1,3 @@
-app-paris-night { --tower: 88vh; --twinkle: .8s; --spark: 2.2; position: fixed; inset: 0; z-index: 10; border-radius: 0; pointer-events: none; animation: leave .9s 4.1s ease-in forwards; }
+app-paris-night { --tower: 88vh; --sparkling: inline; position: fixed; inset: 0; z-index: 10; border-radius: 0; pointer-events: none; animation: leave .9s 5.1s ease-in forwards; }
 p { margin: 0; font-size: clamp(4rem, 10vw, 11rem); font-weight: 800; line-height: .95; letter-spacing: -.03em; }
 @keyframes leave { to { opacity: 0; transform: translateY(-100%); } }
