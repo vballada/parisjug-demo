@@ -17,10 +17,10 @@
 .windows .w2 { animation-delay: 1.3s; }
 .windows .w3 { animation-delay: 1.7s; }
 
-.tower { position: absolute; right: calc(min(44%, 580px) - 44px); bottom: 44px; z-index: -2; width: 174px; height: min(400px, 80%); overflow: visible; }
+.tower { position: absolute; right: calc(min(44%, 580px) - 44px); bottom: 44px; z-index: -2; height: var(--tower, min(400px, 80%)); aspect-ratio: 200 / 460; overflow: visible; }
 .lattice { fill: none; stroke: #5b2c12; stroke-opacity: .55; stroke-width: 1.6; }
 .beam { transform-origin: 100px 34px; animation: sweep 14s ease-in-out infinite alternate; }
-.sparkles circle { fill: #fff; animation: sparkle 1.7s infinite; }
+.sparkles circle { fill: #fff; transform-box: fill-box; transform-origin: center; scale: var(--spark, 1); animation: sparkle var(--twinkle, 1.7s) infinite; }
 .sparkles .s1 { animation-delay: -.35s; }
 .sparkles .s2 { animation-delay: -.7s; }
 .sparkles .s3 { animation-delay: -1.05s; }

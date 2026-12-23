@@ -42,6 +42,9 @@ a colour, a font or a shadow in a component: `var(--…)` tokens only. No UI lib
 A block without data is left out, wrapper included. The most important figure is the `.big-number`, not a
 row of the `.facts`.
 
+Leave the shell alone (`app.html` apart from the sidebar entry, `banner/`, `reveal/`, `paris-night/`): a 404 page reloads by itself
+once a new build is served, and `reveal/` plays the scene over the new page.
+
 Sidebar entry: copy the Home link in `src/app/app.html`, with an icon of `public/icons.svg` (`link` is there).
 
 ## Look at it

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ParisNight } from '../paris-night/paris-night';
+import { reloadOnNewBuild } from '../reveal/new-build';
 
 @Component({
   selector: 'app-not-found',
@@ -19,4 +20,8 @@ import { ParisNight } from '../paris-night/paris-night';
     a:hover { background: #ffc56c; }
   `,
 })
-export class NotFound {}
+export class NotFound {
+  constructor() {
+    reloadOnNewBuild();
+  }
+}

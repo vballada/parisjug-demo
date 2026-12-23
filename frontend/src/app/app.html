@@ -12,8 +12,9 @@
   <p class="meta">Live demo<br />12 January 2027</p>
 </header>
 <main>
-  <app-banner />
-  <section class="content">
+  <app-banner #banner />
+  <section class="content" [class.waiting]="!banner.settled()">
     <router-outlet />
   </section>
 </main>
+<app-reveal />

@@ -17,6 +17,7 @@
 
 main { min-width: 0; padding: 24px clamp(16px, 2.5vw, 36px) 48px; }
 .content { max-width: 1440px; margin: 0 auto; }
+.content.waiting { visibility: hidden; }
 
 @media (max-width: 800px) {
   :host { display: block; }
