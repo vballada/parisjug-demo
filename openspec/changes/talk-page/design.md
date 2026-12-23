@@ -16,7 +16,7 @@ They are a display of `url`, so the contract does not carry them. The page draws
 
 ### Data
 
-New changeset file `backend/src/main/resources/db/changelog/changes/002-talk-link.yaml`, included in the master file: table `talk_link` (`id` uuid, `label`, `url`, `position`) and its three rows. Changeset ids must not reuse `002-seed-banner-message`.
+New changeset file `backend/src/main/resources/db/changelog/changes/002-talk-link.yaml`, included in the master file: table `talk_link` (`id` uuid, `label`, `url`, `display_order`) and its three rows. Changeset ids must not reuse `002-seed-banner-message`.
 
 ### CI files read by the page
 
