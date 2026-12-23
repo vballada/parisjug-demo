@@ -1,0 +1,44 @@
+<header class="page-head">
+  <h1>Links</h1>
+  <p>Scan a code from your seat, or open the link.</p>
+</header>
+
+@if (links() === null) {
+  <p class="notice" role="alert" data-testid="links-error">The links cannot be loaded. Reload the page to try again.</p>
+} @else if (links()?.length) {
+  <ul class="cards">
+    @for (link of links(); track link.id) {
+      <li class="card">
+        <h2><a [href]="link.url" data-testid="talk-link">{{ link.label }}</a></h2>
+        <img class="qr" [src]="link.qr" [alt]="'QR code of ' + link.url" data-testid="talk-link-qr" />
+      </li>
+    }
+  </ul>
+}
+
+@let photoUrl = photoBroken() ? null : photo();
+@if (photoUrl || receipt()) {
+  <div class="split">
+    @if (photoUrl) {
+      <img class="photo" [src]="photoUrl" alt="Photo taken during the talk" (error)="photoBroken.set(true)" data-testid="talk-photo" />
+    }
+    @if (receipt(); as run) {
+      <section class="card night" data-testid="run-receipt">
+        <h2>From the Epic to this page, live</h2>
+        @if (run.timeToLive) {
+          <p class="big-number" data-testid="time-to-live">{{ run.timeToLive }}</p>
+        }
+        <dl class="facts" data-testid="run-facts">
+          @for (fact of run.facts; track fact.label) {
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          }
+          @if (run.runUrl) {
+            <dt>CI run</dt>
+            <dd><a [href]="run.runUrl">Open the run</a></dd>
+          }
+        </dl>
+      </section>
+    }
+  </div>
+}
