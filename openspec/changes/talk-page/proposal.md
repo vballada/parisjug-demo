@@ -16,8 +16,8 @@ The Paris JUG audience needs one page to leave the talk with: the useful links, 
 
 | Side  | Jira summary                                                  | Story change     | Key       |
 | ----- | ------------------------------------------------------------- | ---------------- | --------- |
-| Back  | [Back] Talk links API                                         | `talk-links-api` | to create |
-| Front | [Front] Talk page with links, QR codes, photo and run receipt | `talk-page-ui`   | to create |
+| Back  | [Back] Talk links API                                         | `talk-links-api` | APP-293   |
+| Front | [Front] Talk page with links, QR codes, photo and run receipt | `talk-page-ui`   | APP-294   |
 
 ### [Back] Talk links API
 
