@@ -4,7 +4,7 @@ import { filter, take } from 'rxjs';
 import { ParisNight } from '../paris-night/paris-night';
 import { takeReveal } from './new-build';
 
-const LASTS_MS = 5_000;
+const LASTS_MS = 6_000;
 
 /** The sparkling Eiffel Tower, a few seconds, over a page that was a 404 until this build. */
 @Component({
