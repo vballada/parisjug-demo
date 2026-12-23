@@ -10,8 +10,8 @@ export default defineConfig({
   timeout: 30_000,
   use: {
     baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:8080',
-    // Locally, reuse the installed Chrome instead of downloading browsers.
-    channel: process.env['CI'] ? undefined : 'chrome',
+    // The installed Chrome, here and on the GitHub runner: no browser to download.
+    channel: 'chrome',
   },
   reporter: [
     ['list'],

@@ -5,7 +5,7 @@ a colour, a font or a shadow in a component: `var(--…)` tokens only. No UI lib
 
 | Class | For |
 | --- | --- |
-| `.page-head` | the top of **every** page: `h1` and one sentence; it brings the Paris JUG bird |
+| `.page-head` | the top of **every** page: `h1` and one sentence; it brings the Paris JUG bird and the sparkling Eiffel Tower |
 | `.cards` > `.card` | a list of items |
 | `.qr` | a QR code image, white and large enough for the back of the room |
 | `.split` | two blocks side by side (a photo and a result); one alone fills the row |

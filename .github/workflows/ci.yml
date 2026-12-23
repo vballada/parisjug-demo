@@ -67,6 +67,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: cucumber, path: backend/target/cucumber.json, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: back-jar, path: backend/target/backend-*.jar, retention-days: 1, compression-level: 0 }
 
   frontend:
     name: Front · unit tests + build
@@ -93,23 +95,26 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '25', cache: maven }
+        with: { distribution: temurin, java-version: '25' }
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json }
       - uses: actions/download-artifact@v4
-        with: { name: front-dist, path: backend/src/main/resources/static }
+        with: { name: back-jar, path: app }
+      - uses: actions/download-artifact@v4
+        with: { name: front-dist, path: app/BOOT-INF/classes/static }
       - name: Start the app
-        working-directory: backend
+        working-directory: app
         run: |
-          ./mvnw -B -q package -DskipTests
-          nohup java -jar target/backend-*.jar > app.log 2>&1 &
+          # The jar the back job tested, plus the front build where Spring Boot serves it: no second Maven build.
+          mv backend-*.jar app.jar
+          zip -q -r app.jar BOOT-INF
+          nohup java -jar app.jar > app.log 2>&1 &
           curl -s --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8080/actuator/health
       - name: Playwright
         working-directory: frontend
         run: |
           npm ci
-          npx playwright install --with-deps chromium
-          npx playwright test
+          npx playwright test # with the Chrome of the runner: nothing to install
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: playwright, path: frontend/test-results/junit.xml, if-no-files-found: ignore }
@@ -120,6 +125,8 @@ jobs:
     needs: [changes, backend, frontend, e2e]
     if: always()
     runs-on: ubuntu-latest
+    outputs:
+      newer: ${{ steps.check.outputs.newer }}
     steps:
       - name: Tests passed, reused, or not needed
         env:
@@ -138,6 +145,19 @@ jobs:
         if: github.event_name == 'pull_request' && needs.e2e.result == 'success'
         uses: actions/upload-artifact@v4
         with: { name: 'tested-${{ needs.changes.outputs.hash }}', path: tested.txt, retention-days: 1, overwrite: true }
+
+      # Checked here and not in the deploy job: a job that joins the deploy's concurrency group already cancels the
+      # deploy in progress, so an older run whose tests end last would cancel the newer deploy.
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
+        with: { fetch-depth: 0 }
+      - id: check
+        name: Newer app version on main?
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
+        run: |
+          # A newer merge that is not deployed itself (openspec/, api/, docs) does not count.
+          git fetch --quiet origin main
+          echo "newer=$(bash scripts/app_changed.sh ${{ github.sha }} origin/main)" | tee -a "$GITHUB_OUTPUT"
 
   xray:
     name: Send results to Xray
@@ -174,31 +194,12 @@ jobs:
         if: env.HAS_XRAY != 'true'
         run: echo "Add XRAY_CLIENT_ID / XRAY_CLIENT_SECRET to send results to Xray."
 
-  superseded:
-    name: Newer app version on main?
-    # Outside the deploy's concurrency group: a job that joins the group already cancels the deploy in progress,
-    # so an older run whose tests end last would cancel the newer deploy. Runs right before the deploy.
-    needs: [changes, tests]
-    # !cancelled(): the test jobs are skipped when their results are reused, and a skipped job would skip this one.
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true' && needs.tests.result == 'success' }}
-    runs-on: ubuntu-latest
-    outputs:
-      newer: ${{ steps.check.outputs.newer }}
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - id: check
-        name: App files merged after this commit
-        run: |
-          # A newer merge that is not deployed itself (openspec/, api/, docs) does not count.
-          git fetch --quiet origin main
-          echo "newer=$(bash scripts/app_changed.sh ${{ github.sha }} origin/main)" | tee -a "$GITHUB_OUTPUT"
-
   deploy:
     name: Deploy to production
-    needs: [changes, superseded]
+    needs: [changes, tests]
     # An older version never deploys over a newer one: the newer run ships both.
-    if: ${{ !cancelled() && needs.superseded.result == 'success' && needs.superseded.outputs.newer == 'false' }}
+    # newer is only set for an app change pushed to main. !cancelled(): the test jobs may be skipped (results reused).
+    if: ${{ !cancelled() && needs.tests.result == 'success' && needs.tests.outputs.newer == 'false' }}
     runs-on: ubuntu-latest
     # A newer merge cancels a deploy still in progress and ships both: the Jira range starts at the live commit.
     concurrency: { group: deploy-production, cancel-in-progress: true }
