@@ -104,12 +104,16 @@ Sequence:
    that openspec-propose waits for.
 7. openspec-apply-change: every task, as AGENTS.md and frontend/openspec/config.yaml say; the acceptance
    tests per openspec-acceptance-tests (apply phase) and frontend-acceptance-glue (stubs from the
-   contract's examples, test_key annotation).
+   contract's examples, test_key annotation). The page follows <WT>/frontend/DESIGN.md (read it before the component):
+   its skeleton and shared classes, no colours in the component's CSS.
 8. Take the finished back story in, so that the CI tests exactly what will be on main: `gh pr view <BACK_BRANCH>
    --json state`. Open or merged → `git fetch origin && git merge --no-edit origin/<BACK_BRANCH>`; conflict → `git merge
    --abort` and go on without it. No pull request yet → go on without it, never wait: main then runs the tests again.
    Checks, until green (fix the code, not the tests): `npx ng test --watch=false`, `npx ng build`, then
    Playwright against the full app on port 8081 as frontend-acceptance-glue § Running says.
+   While that app runs, look at the page: `E2E_BASE_URL=http://localhost:8081 node e2e/look.mjs <path>
+   '<endpoint>=<the contract's example as JSON>'`, open both images, fix once what DESIGN.md § Look at it lists
+   (then run the checks again), and go on.
 9. openspec-jira-sync Checkpoint 2: commit, push, pull request into main titled "<KEY>: <subject>".
 10. Answer DONE with the report.
 

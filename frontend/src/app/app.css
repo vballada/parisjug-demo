@@ -1,11 +1,29 @@
-:host { display: flex; flex-direction: column; min-height: 100vh; }
-.topbar { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; background: #000; color: #fff; }
-.logo { font-size: 1.6rem; color: #7dd3c8; }
-.name { font-size: 1.2rem; font-weight: 600; }
-.shell { flex: 1; display: flex; }
-.sidebar { width: 96px; background: #141414; padding: 16px 8px; display: flex; flex-direction: column; gap: 12px; }
-.sidebar a { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; text-decoration: none; font-size: .85rem; }
-.sidebar .icon { display: grid; place-items: center; width: 64px; height: 36px; border-radius: 18px; font-size: 1.4rem; }
-.sidebar a.active .icon { background: #7dd3c8; color: #000; }
-main { flex: 1; background: #1c1c1c; color: #eee; }
-.content { padding: 32px; }
+:host { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100dvh; }
+
+.rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: 36px; height: 100dvh; padding: 28px 20px; border-right: 1px solid var(--line); background: var(--surface); }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+.brand img { transition: transform .35s cubic-bezier(.2, .9, .3, 1); }
+.brand:hover img { transform: rotate(-10deg) scale(1.06); }
+.name { font-size: 1.55rem; font-weight: 750; letter-spacing: -.03em; white-space: nowrap; }
+.name b { color: var(--red); font-weight: 800; }
+
+.sidebar { display: flex; flex-direction: column; gap: 6px; }
+.sidebar a { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 14px; color: var(--muted); font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s; }
+.sidebar a:hover { background: var(--paper); color: var(--ink); }
+.sidebar a.active { background: var(--navy); color: #fff; }
+.sidebar a.active .icon { color: var(--amber); }
+
+.meta { margin: auto 16px 0; color: var(--muted); font-size: .95rem; }
+
+main { min-width: 0; padding: 24px clamp(16px, 2.5vw, 36px) 48px; }
+.content { max-width: 1440px; margin: 0 auto; }
+
+@media (max-width: 800px) {
+  :host { display: block; }
+  .rail { position: static; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 12px; height: auto; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .brand img { width: 44px; height: 44px; }
+  .sidebar { flex-direction: row; flex-wrap: wrap; }
+  .sidebar a { gap: 8px; padding: 10px 14px; }
+  .meta { display: none; }
+  main { padding-top: 16px; }
+}
