@@ -1,3 +1,5 @@
-app-paris-night { --tower: 88vh; --sparkling: inline; position: fixed; inset: 0; z-index: 10; border-radius: 0; pointer-events: none; animation: leave .9s 5.1s ease-in forwards; }
+app-paris-night { --tower: 88vh; --sparkling: inline; --narrow-tower: block; position: fixed; inset: 0; z-index: 10; border-radius: 0; pointer-events: none; animation: leave .9s 8.1s ease-in forwards; }
 p { margin: 0; font-size: clamp(4rem, 10vw, 11rem); font-weight: 800; line-height: .95; letter-spacing: -.03em; }
+/* No room for both on a phone: the tower alone. */
+@media (max-width: 1000px) { app-paris-night { --tower: 66vh; --narrow-perch: none; } }
 @keyframes leave { to { opacity: 0; transform: translateY(-100%); } }
