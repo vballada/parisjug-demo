@@ -13,8 +13,11 @@
 
 ## 3. Stories
 
-- [ ] 3.1 Back story: pull request opened
+- [x] 3.1 Back story: pull request opened
   - APP-293, branch `APP-293-talk-links-api`, sub-agent a8674a9129857bce8
+  - Pull request: https://github.com/vballada/parisjug-demo/pull/41
+  - Xray Tests: APP-295, APP-296
+  - Checks run: `./mvnw -B verify` green (5 Cucumber scenarios). Not run: start on Postgres
 - [ ] 3.2 Front story: pull request opened
   - APP-294, branch `APP-294-talk-page-ui`, sub-agent a198365a3425c6fac
 
