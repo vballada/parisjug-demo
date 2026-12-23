@@ -17,7 +17,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.name')?.textContent).toContain('My App');
+    expect(el.querySelector('.name')?.textContent).toContain('Paris JUG');
     expect(el.querySelector('nav')?.textContent).toContain('Home');
   });
 });

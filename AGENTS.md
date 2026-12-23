@@ -33,6 +33,7 @@ One deployable: the Spring Boot app (`backend/`) serves the Angular build (`fron
 ## Front end (`frontend/`, Angular 22)
 - Standalone components, signals, `inject()`, the new control flow (`@if`, `@for`). Types mirror the OpenAPI schemas.
 - New pages are routed in `src/app/app.routes.ts` and linked from the sidebar in `src/app/app.html`.
+- Look: a page follows `frontend/DESIGN.md` (skeleton, shared classes of `src/styles.css`); its own CSS is layout only.
 - Tests: `npx ng test --watch=false`; end-to-end: `npx playwright test` against the running app.
 
 ## Acceptance tests = spec scenarios

@@ -7,6 +7,7 @@ context: |
   Contract first: ../api/openapi.yaml is the only contract with the back end. TypeScript types mirror its schemas;
   never change it from this side: if it does not hold, stop and ask.
   New pages are routed in src/app/app.routes.ts and linked from the sidebar in src/app/app.html.
+  The look of a page follows DESIGN.md: its skeleton and the shared classes of src/styles.css, no colours of its own.
   Specs describe what the user sees and does, not the API.
   Every scenario gets exactly one Playwright test in e2e/, annotated with its Xray Test key:
   test.info().annotations.push({ type: 'test_key', description: 'APP-nn' }).
