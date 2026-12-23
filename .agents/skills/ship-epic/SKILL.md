@@ -231,18 +231,14 @@ the run. A `CONTRACT_CHANGE` from a story is **not** auto-approved: it still ask
 Without `auto`, the run ends at Phase 7: the user merges. With `auto`, the run merges by itself, but
 only green pull requests, in order, and nothing after a failure.
 
-1. For each pull request, Epic, back, front: take its head commit
-   (`gh pr view <n> --json headRefOid,state,mergeable`) and wait, up to 15 min, for the check **`Tests green`** of
-   that commit, the three in parallel (one background command each, looking every 5 s):
-   `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs?check_name=Tests%20green" --jq '.check_runs[0].conclusion // empty'`.
-   `success` = the tests passed, or no app file changed (the Epic: seconds). Do not wait for the whole run: the
-   Xray upload goes on after the merge, and step 4 checks it.
-2. All three `success` and `mergeable` → merge in this order, one right after the other, with merge commits
-   (the merge messages carry the branch names, which `jira_deployed.py` reads) and only the commit that was
-   tested: `gh pr merge <epic> --merge --match-head-commit <sha>`, then the back, then the front the same way.
-   Check each merge (`gh pr view <n> --json state` is `MERGED`) before the next one. Already `MERGED`
-   (resume) → skip it.
-3. A `Tests green` check failed or never came, a pull request is not mergeable, or a merge failed → merge nothing more, stop, and
+1. Push everything first (Phase 7), then run one background command, which waits and merges with no pause between:
+   `bash scripts/merge_when_green.sh <epic pr> <back pr> <front pr>`.
+   It waits, up to 15 min, for the check **`Tests green`** of the three head commits at once: `success` = the tests
+   passed, or no app file changed (the Epic: seconds). The Xray upload goes on after the merge: step 4 checks it.
+2. All three green → it merges in this order, with merge commits (their messages carry the branch names, which
+   `jira_deployed.py` reads) and only the commits that were tested. A pull request already merged is skipped, so
+   the same command resumes an interrupted run. Do not push to these branches while it runs.
+3. It fails (a check not green, a pull request not mergeable, a merge refused) → it has merged nothing more: stop, and
    report which one and why, with its run URL. Pull requests already merged stay merged; the user merges
    the rest by hand once fixed, in the same order.
 4. Follow the deploy, read-only (it reuses the front pull request's test results when the app files are
