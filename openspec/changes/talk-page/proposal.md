@@ -15,8 +15,8 @@ The receipt, the photo and `live.since` already exist (CI and `/actuator/info`):
 
 | Side  | Jira summary                                          | Change           | Key       |
 | ----- | ----------------------------------------------------- | ---------------- | --------- |
-| Back  | [Back] Talk links API                                 | `talk-links-api` | to create |
-| Front | [Front] Links page with QR codes, photo and receipt   | `talk-page-ui`   | to create |
+| Back  | [Back] Talk links API                                 | `talk-links-api` | APP-313   |
+| Front | [Front] Links page with QR codes, photo and receipt   | `talk-page-ui`   | APP-314   |
 
 ### [Back] Talk links API
 
