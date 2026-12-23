@@ -53,10 +53,11 @@
 @keyframes sweep { from { transform: rotate(24deg); } to { transform: rotate(74deg); } }
 
 @media (max-width: 1150px) {
-  .tower { display: none; }
+  .tower { display: var(--narrow-tower, none); }
 }
 @media (max-width: 1000px) {
   :host { flex-direction: column; align-items: stretch; }
+  .tower { right: auto; left: 50%; translate: -50%; }
   .text { width: auto; padding: 48px 24px 8px; }
-  .perch { position: static; align-self: center; width: min(100%, 420px); height: auto; }
+  .perch { display: var(--narrow-perch, inline); position: static; align-self: center; width: min(100%, 420px); height: auto; }
 }
