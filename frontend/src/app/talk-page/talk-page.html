@@ -1,0 +1,47 @@
+<header class="page-head">
+  <h1>Links</h1>
+  <p>Scan a code to open the talk's links on your phone.</p>
+</header>
+
+@if (links(); as links) {
+  <ul class="cards">
+    @for (link of links; track link.url) {
+      <li class="card" data-testid="talk-link">
+        <h2><a [href]="link.url">{{ link.label }}</a></h2>
+        <img class="qr" [src]="link.qrCode" [alt]="'QR code of ' + link.url" />
+      </li>
+    }
+  </ul>
+} @else if (links() === null) {
+  <p class="notice" role="alert" data-testid="links-error">
+    The links cannot be loaded right now. Please try again in a moment.
+  </p>
+}
+
+@if (photo() || receipt()) {
+  <div class="split">
+    @if (photo(); as photo) {
+      <img
+        class="photo"
+        [src]="photo"
+        alt="The audience of the talk"
+        data-testid="photo"
+        (error)="photoFailed.set(true)"
+      />
+    }
+    @if (receipt(); as receipt) {
+      <section class="card night" data-testid="receipt">
+        <h2>From the Epic to production</h2>
+        @if (receipt.time) {
+          <p class="big-number" data-testid="time-to-production">{{ receipt.time }}</p>
+        }
+        <dl class="facts">
+          @for (fact of receipt.facts; track fact.label) {
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          }
+        </dl>
+      </section>
+    }
+  </div>
+}
